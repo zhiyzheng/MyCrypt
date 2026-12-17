@@ -1,5 +1,13 @@
 import type Main from './plugin'
-import { type SettingDefinitionRender, PluginSettingTab, Modal, Setting } from 'obsidian'
+import {
+  type SettingDefinitionRender,
+  Platform,
+  requireApiVersion,
+  PluginSettingTab,
+  Notice,
+  Modal,
+  Setting,
+} from 'obsidian'
 import { check } from './core'
 import { t, errorText } from './i18n'
 export function field(c: HTMLElement, name: string) {
@@ -14,9 +22,16 @@ export function option(c: HTMLElement, name: string, on = false) {
   label.appendText(' ' + t(name))
   return input
 }
-export function button(c: HTMLElement, label: string, fn: (event: MouseEvent) => void, cls = '') {
+export function button(
+  c: HTMLElement,
+  label: string,
+  fn: (event: MouseEvent) => void | Promise<void>,
+  cls = '',
+) {
   const b = c.createEl('button', { text: t(label), cls })
-  b.onclick = fn
+  b.onclick = (event) => {
+    void fn(event)
+  }
   return b
 }
 export function credentials(c: HTMLElement, o: Main, confirm: boolean) {
@@ -119,10 +134,16 @@ export class Tab extends PluginSettingTab {
     super(owner.app, owner)
   }
   redraw() {
-    if (!this.standalone && typeof this.update === 'function') this.update()
-    else this.display()
+    if (!this.standalone && requireApiVersion('1.13.0')) {
+      this.update()
+      return
+    }
+    this.renderStandalone()
   }
   display() {
+    this.renderStandalone()
+  }
+  renderStandalone() {
     this.containerEl.empty()
     for (const row of this.rows()) row.render(new Setting(this.containerEl).setName(row.name))
   }
@@ -131,6 +152,11 @@ export class Tab extends PluginSettingTab {
   }
   private rows() {
     const o = this.owner
+    const persist = () => {
+      void o.saveData(o.opts).catch((e: unknown) => {
+        new Notice(errorText(e))
+      })
+    }
     const rows: { name: string; render: (setting: Setting) => void }[] = []
     const add = (key: string, render: (s: Setting) => void) => {
       rows.push({
@@ -152,9 +178,9 @@ export class Tab extends PluginSettingTab {
             ja: '日本語',
           })
           .setValue(o.opts.lang)
-          .onChange(async (v) => {
+          .onChange((v) => {
             o.opts.lang = v
-            await o.saveData(o.opts)
+            persist()
             o.translate()
             this.redraw()
           }),
@@ -176,16 +202,16 @@ export class Tab extends PluginSettingTab {
       ['startup', '启动时提示输入主密码'],
       ['screen', 'Mac 锁屏时锁定'],
     ] as const) {
-      if (key === 'screen' && process.platform !== 'darwin') continue
+      if (key === 'screen' && !Platform.isMacOS) continue
       add(title, (row) => {
         if (key === 'screen' && !o.screenAvailable) {
           row.setDesc(t('无法监听 Mac 锁屏，请手动锁定或使用闲置锁定。'))
           return
         }
         row.addToggle((toggle) =>
-          toggle.setValue(o.opts[key]).onChange(async (value) => {
+          toggle.setValue(o.opts[key]).onChange((value) => {
             o.opts[key] = value
-            await o.saveData(o.opts)
+            persist()
           }),
         )
       })
@@ -195,9 +221,9 @@ export class Tab extends PluginSettingTab {
         d
           .addOptions(Object.fromEntries([1, 5, 15, 30, 60].map((n) => [n, n + ' ' + t('分钟')])))
           .setValue(String(o.opts.idle))
-          .onChange(async (v) => {
+          .onChange((v) => {
             o.opts.idle = Number(v)
-            await o.saveData(o.opts)
+            persist()
           }),
       ),
     )

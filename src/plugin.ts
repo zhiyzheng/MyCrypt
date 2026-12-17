@@ -1,6 +1,7 @@
 import { Master } from './master'
 import {
   Plugin,
+  Platform,
   type Command,
   type TAbstractFile,
   type MenuItem,
@@ -92,7 +93,7 @@ export default class Main extends Plugin {
     m.onOpen = () => {
       m.contentEl.appendChild(tab.containerEl)
       tab.containerEl.show()
-      tab.display()
+      tab.renderStandalone()
     }
     m.onClose = () => tab.hide()
     m.open()
@@ -148,8 +149,17 @@ export default class Main extends Plugin {
     this.translate()
     this.addSettingTab(new Tab(this))
     this.registerEditorExtension(folding((info) => this.run('all', info)))
-    const add = (m: Menu, key: string, icon: string, fn: () => void) =>
-      m.addItem((i) => i.setTitle(t(key)).setIcon(icon).onClick(fn))
+    const add = (m: Menu, key: string, icon: string, fn: () => void | Promise<void>) =>
+      m.addItem((i) =>
+        i
+          .setTitle(t(key))
+          .setIcon(icon)
+          .onClick(() => {
+            void Promise.resolve(fn()).catch((e: unknown) => {
+              new Notice(errorText(e))
+            })
+          }),
+      )
     const sub = (m: Menu, fn: (menu: Menu) => void) =>
       m.addItem((i) => {
         i.setTitle('MyCrypt').setIcon('lock')
@@ -300,7 +310,7 @@ export default class Main extends Plugin {
     const screen = () => {
       if (this.opts.screen) this.lock()
     }
-    if (process.platform === 'darwin') {
+    if (Platform.isMacOS) {
       type Monitor = {
         on(event: string, cb: () => void): void
         removeListener(event: string, cb: () => void): void

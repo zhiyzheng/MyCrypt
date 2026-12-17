@@ -155,7 +155,7 @@ for (const id of ['dirEnc', 'dirDec'])
     let name = ''
     try {
       if (!dec && p !== $('again').value) throw Error('两次密码不一致')
-      const result = Object.create(null)
+      const result = Object.create(null) as Record<string, Uint8Array>
       for (const [i, f] of files.entries()) {
         name = f.webkitRelativePath
         if (g !== generation) return

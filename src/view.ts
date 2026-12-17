@@ -3,7 +3,7 @@ import { type TFile, type MarkdownView, Menu, Modal, Notice } from 'obsidian'
 import { blocks, seal, unlock } from './core'
 import { t, errorText } from './i18n'
 import { credentials, field, button } from './settings'
-export const labels = {
+export const labels: Record<string, string> = {
   doc: '加密全文',
   insert: '插入加密内容',
   block: '加密选中内容',
