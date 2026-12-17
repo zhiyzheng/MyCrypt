@@ -1,3 +1,4 @@
+import { checkMaster } from './check-master'
 import { testBatch, testRotation } from './check-batch'
 import assert from 'node:assert/strict'
 import { seal, unlock, restore, blocks } from './core'
@@ -19,4 +20,4 @@ async function test() {
     'PASS: randomized, unicode, CRLF, multiple blocks, wrong password, mode and payload tampering, nesting, truncation, Obsidian vector',
   )
 }
-test().then(testBatch).then(testRotation)
+test().then(testBatch).then(testRotation).then(checkMaster)

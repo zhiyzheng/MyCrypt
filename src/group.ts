@@ -36,7 +36,7 @@ export class Group extends Modal {
         ' · ' +
         files.length,
     })
-    if (!files.length) return
+    if (!files.length && op !== 'global') return
     c.createEl('p', { text: t('请先备份并暂停同步。将原地更新以下文件。') })
     c.createEl('p', {
       text: t(
@@ -50,11 +50,14 @@ export class Group extends Modal {
     const box = c.createDiv()
     const old = key ? field(box, '原密码') : null
     const read = key ? () => old.value : credentials(box, o, op === 'enc')
-    const next = key ? field(box, '新主密码（6–12 个字符）') : null,
+    const next = key
+        ? field(box, op === 'global' ? '新主密码（6–12 个字符）' : '新独立密码（6–12 个字符）')
+        : null,
       confirm = key ? field(box, '确认新密码') : null
     const msg = c.createEl('p')
     const agree = option(c, '确认原地写入')
     agree.parentElement.hidden = key
+    let commitChange: (() => void) | undefined
     let plan: any[] = [],
       ready = false,
       newPass = ''
@@ -80,13 +83,16 @@ export class Group extends Modal {
         try {
           if (!ready) {
             plan = []
-            const p = read()
+            const p = await read()
+            guard()
             check(p)
             if (key) {
               newPass = next.value
               globalCheck(newPass)
               if (newPass !== confirm.value) throw Error('两次密码不一致')
               if (newPass === p) throw Error('新旧密码不能相同')
+              if (op === 'global') commitChange = await o.master.prepareChange(p, newPass)
+              guard()
               list.empty()
             }
             for (const leaf of leaves()) {
@@ -139,7 +145,11 @@ export class Group extends Modal {
                 t('未加密') +
                 ' ' +
                 plain
-              if (!plan.length) return
+              if (!plan.length) {
+                if (op !== 'global') return
+                msg.textContent += ' · ' + t('没有匹配的密文，仅修改本机主密码。')
+                agree.parentElement.lastChild.textContent = ' ' + t('确认仅修改主密码')
+              }
               ready = true
               box.empty()
               agree.parentElement.hidden = false
@@ -164,8 +174,12 @@ export class Group extends Modal {
             done.push(x)
           }
           guard()
+          commitChange?.()
           this.close()
-          if (op === 'global') o.remember(newPass)
+          if (op === 'global') {
+            o.authenticated()
+            new Notice(t('主密码已修改'))
+          }
           new Notice(
             t('已更新') +
               ' ' +

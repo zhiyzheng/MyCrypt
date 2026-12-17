@@ -1,3 +1,4 @@
+import { Master } from './master'
 import {
   Plugin,
   Modal,
@@ -20,7 +21,10 @@ import { t, language, errorText } from './i18n'
 export default class Main extends Plugin {
   panel: any
   cover: Cover | null = null
-  secret = ''
+  master: Master
+  get secret() {
+    return this.master.password
+  }
   busy = false
   opts = { lang: 'auto', single: true, startup: false, screen: true, idle: 15 }
   prompt: any
@@ -36,8 +40,7 @@ export default class Main extends Plugin {
     this.ribbon.toggleClass('mc-green', !this.failed && !!this.secret)
     this.ribbon.setAttribute(
       'aria-label',
-      'MyCrypt · ' +
-        t(this.failed ? '密码不匹配或密文损坏' : this.secret ? '主密码已加载' : '已锁定'),
+      'MyCrypt · ' + t(this.failed ? '密码不匹配或密文损坏' : this.master.status),
     )
   }
   refresh() {
@@ -45,21 +48,20 @@ export default class Main extends Plugin {
     if (this.tab?.containerEl.isConnected) this.tab.display()
   }
   lock() {
-    this.secret = ''
+    this.master.lock()
     this.failed = false
     this.panel?.close()
     this.cover?.close()
     this.prompt?.close()
     this.refresh()
   }
-  remember(p: string) {
-    this.secret = p
+  authenticated() {
     this.failed = false
     this.last = Date.now()
     this.refresh()
   }
   ask() {
-    if (!this.prompt && !this.busy) {
+    if (!this.secret && !this.prompt && !this.busy) {
       this.prompt = new Preferences(this)
       this.prompt.open()
     }
@@ -71,7 +73,14 @@ export default class Main extends Plugin {
     this.panel = m
     m.open()
   }
-  group = (selection: any[], op: string) => this.show(new Group(this, selection, op))
+  group = (selection: any[], op: string) => {
+    if (op === 'global' && !this.secret) {
+      this.ask()
+      return
+    }
+    if (op === 'key' && !this.opts.single) return
+    this.show(new Group(this, selection, op))
+  }
   pick = () => new Picker(this, this.group).open()
   prefs = () => {
     const m = new Modal(this.app),
@@ -122,6 +131,7 @@ export default class Main extends Plugin {
     }
   }
   async onload() {
+    this.master = new Master(this.app)
     const data = await this.loadData()
     for (const key of Object.keys(this.opts))
       if (typeof data?.[key] === typeof this.opts[key]) this.opts[key] = data[key]
@@ -163,8 +173,15 @@ export default class Main extends Plugin {
       items(menu, v)
       menu.addSeparator()
       add(menu, '批量处理', 'files', this.pick)
-      if (this.secret || this.cover) add(menu, '立即锁定', 'lock', () => this.lock())
-      else add(menu, '输入主密码', 'key', () => this.ask())
+      if (this.secret) {
+        add(menu, '修改主密码', 'key', () =>
+          this.group(this.app.vault.getMarkdownFiles(), 'global'),
+        )
+        add(menu, '锁定并隐藏主密码', 'lock', () => this.lock())
+      } else {
+        if (this.cover) add(menu, '关闭', 'lock', () => this.cover?.close())
+        add(menu, this.master.action, 'key', () => this.ask())
+      }
       add(menu, '插件设置', 'settings', this.prefs)
       menu.showAtMouseEvent(event)
     })
@@ -173,11 +190,44 @@ export default class Main extends Plugin {
       this.commands.push({ key, command: this.addCommand({ id, name: t(key), callback }) })
     for (const [id, key] of Object.entries(labels))
       register(id, key, () => this.run(id, this.app.workspace.getActiveViewOfType(MarkdownView)))
-    register('lock', '立即锁定', () => this.lock())
-    register('unlock', '输入主密码', () => this.ask())
+    const conditional = (id: string, key: string, enabled: () => boolean, run: () => void) => {
+      const command = this.addCommand({
+        id,
+        name: t(key),
+        checkCallback: (checking) => {
+          if (!enabled()) return false
+          if (!checking) run()
+          return true
+        },
+      })
+      this.commands.push({ command, key })
+    }
+    conditional(
+      'lock',
+      '锁定并隐藏主密码',
+      () => !!(this.secret || this.cover),
+      () => this.lock(),
+    )
+    conditional(
+      'setup',
+      '输入主密码',
+      () => !this.master.configured,
+      () => this.ask(),
+    )
+    conditional(
+      'unlock',
+      '解锁',
+      () => this.master.configured && !this.secret,
+      () => this.ask(),
+    )
     register('batch', '批量处理', this.pick)
     register('settings', '插件设置', this.prefs)
-    register('rekey', '修改主密码', () => this.group(this.app.vault.getMarkdownFiles(), 'global'))
+    conditional(
+      'rekey',
+      '修改主密码',
+      () => !!this.secret,
+      () => this.group(this.app.vault.getMarkdownFiles(), 'global'),
+    )
     this.registerEvent(
       this.app.workspace.on('editor-menu', (menu, e, v) => {
         if (v instanceof MarkdownView) sub(menu, (m) => items(m, v, true))

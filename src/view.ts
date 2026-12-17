@@ -49,7 +49,7 @@ export class Panel extends Modal {
         save.disabled = true
         area.readOnly = true
         try {
-          const p = pass()
+          const p = await pass()
           if (!this.valid()) throw Error('笔记已变化，请重新打开')
           if (read) {
             const cover = new Cover(o, this.view, this.s)

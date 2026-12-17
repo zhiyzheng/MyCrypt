@@ -1,5 +1,4 @@
 import { PluginSettingTab, Modal, Setting } from 'obsidian'
-import { globalCheck } from './batch'
 import { check } from './core'
 import { t, errorText } from './i18n'
 export function field(c: any, name: string) {
@@ -19,43 +18,45 @@ export function button(c: any, label: string, fn: any, cls = '') {
   b.onclick = fn
   return b
 }
-export function credentials(c: any, o: any, confirm: boolean, force = false) {
+export function credentials(c: any, o: any, confirm: boolean) {
   const box = c.createDiv({ cls: 'mc-fields' })
-  let shared = !force && !!o.secret
   const a = field(box, '密码'),
     b = field(box, '确认密码')
-  const remember = option(box, '本次会话记住密码', force || !o.secret)
-  remember.disabled = force || !o.opts.single
   const state = box.createDiv()
-  function draw() {
-    a.hidden = shared
-    b.hidden = shared || (!confirm && !remember.checked)
-    remember.parentElement.hidden = shared || remember.disabled
+  let independent = !o.secret && !o.master.configured && o.opts.single
+  const draw = () => {
     state.empty()
-    if (shared) {
-      state.createEl('p', { text: t('主密码已加载') })
+    a.hidden = !independent && !!o.secret
+    b.hidden = !independent || !confirm
+    if (independent) {
+      state.createEl('p', { text: t('独立密码仅用于本次操作，不会更改主密码。') })
+    } else {
+      state.createEl('p', {
+        text: t(
+          o.secret ? '主密码已解锁' : o.master.configured ? '请解锁当前主密码' : '请先设置主密码',
+        ),
+      })
       if (o.opts.single)
         button(state, '使用独立密码', () => {
-          shared = false
+          independent = true
+          a.value = ''
           draw()
           a.focus()
         })
     }
   }
-  remember.onchange = draw
   draw()
-  return () => {
-    if (shared) {
-      if (!o.secret) throw Error('已锁定')
+  return async () => {
+    if (!independent) {
+      if (o.secret) return o.secret
+      if (!o.master.configured) throw Error('请先设置主密码')
+      await o.master.enter(a.value, false, () => box.isConnected)
+      o.authenticated()
       return o.secret
     }
     const p = a.value
     check(p)
-    if (!b.hidden && p !== b.value) throw Error('两次密码不一致')
-    if (remember.checked) {
-      globalCheck(p)
-      o.remember(p)
-    }
+    if (confirm && p !== b.value) throw Error('两次密码不一致')
     return p
   }
 }
@@ -66,23 +67,39 @@ export class Preferences extends Modal {
   onOpen() {
     const c = this.contentEl,
       o = this.owner
-    c.createEl('h2', { text: t('输入主密码') })
-    c.createEl('p', { text: t('密码仅保存在内存中，读取密文时才验证。') })
-    const read = credentials(c, o, true, true),
-      msg = c.createEl('p')
+    const setup = !o.master.configured
+    c.createEl('h2', { text: t(setup ? '输入主密码' : '解锁') })
+    c.createEl('p', {
+      text: t(
+        setup
+          ? '首次设置本机此仓库的主密码（6–12 个字符）。已有笔记请沿用原密码。'
+          : '请输入当前主密码。解锁不会更改密码。',
+      ),
+    })
+    const a = field(c, '主密码'),
+      b = setup ? field(c, '确认密码') : null
+    const msg = c.createEl('p', { attr: { role: 'alert' } })
     const apply = button(
       c,
-      '确认',
-      () => {
+      setup ? '设置主密码' : '解锁',
+      async () => {
+        if (apply.disabled) return
+        apply.disabled = true
         try {
-          read()
+          if (b && a.value !== b.value) throw Error('两次密码不一致')
+          await o.master.enter(a.value, setup, () => o.prompt === this && c.isConnected)
+          o.authenticated()
           this.close()
         } catch (e) {
           msg.textContent = errorText(e)
+          a.select()
+        } finally {
+          apply.disabled = false
         }
       },
       'mod-cta',
     )
+    a.focus()
     c.onkeydown = (e) => {
       if (e.key === 'Enter') apply.click()
     }
@@ -119,19 +136,15 @@ export class Tab extends PluginSettingTab {
           this.display()
         }),
     )
-    new Setting(c)
-      .setName(t('主密码'))
-      .addButton((b) =>
-        b.setButtonText(t(o.secret ? '立即锁定' : '输入主密码')).onClick(() => {
-          if (o.secret) o.lock()
-          else o.ask()
-        }),
-      )
-      .addButton((b) =>
-        b
-          .setButtonText(t('修改主密码'))
-          .onClick(() => o.group(o.app.vault.getMarkdownFiles(), 'global')),
-      )
+    const row = new Setting(c).setName(t('主密码')).setDesc(t(o.master.status))
+    row.addButton((b) =>
+      b.setButtonText(t(o.master.action)).onClick(() => {
+        if (o.secret) o.group(o.app.vault.getMarkdownFiles(), 'global')
+        else o.ask()
+      }),
+    )
+    if (o.secret)
+      row.addButton((b) => b.setButtonText(t('锁定并隐藏主密码')).onClick(() => o.lock()))
     for (const [key, title] of [
       ['single', '允许独立密码'],
       ['startup', '启动时提示输入主密码'],
@@ -158,7 +171,7 @@ export class Tab extends PluginSettingTab {
     for (const [topic, body] of [
       [
         '主密码',
-        '输入主密码只影响本次会话，不会修改文件。绿色表示已加载，橙色表示验证失败。关闭插件或立即锁定会清除密码。',
+        '首次设置后，本机只保存本仓库的加盐校验值。锁定会关闭查看区并清除会话密码，重启后只需输入当前密码解锁。只有修改主密码才会更新它。',
       ],
       [
         '允许独立密码',

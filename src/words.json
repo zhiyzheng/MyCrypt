@@ -35,12 +35,6 @@
     "Enter master password",
     "マスターパスワードを入力"
   ],
-  "立即锁定": [
-    "立即锁定",
-    "立即鎖定",
-    "Lock now",
-    "今すぐロック"
-  ],
   "插件设置": [
     "插件设置",
     "插件設置",
@@ -82,12 +76,6 @@
     "已鎖定",
     "Locked",
     "ロック中"
-  ],
-  "主密码已加载": [
-    "主密码已加载",
-    "主密碼已加載",
-    "Master password loaded",
-    "マスターパスワード入力済み"
   ],
   "密码不匹配或密文损坏": [
     "密码不匹配或密文损坏",
@@ -131,23 +119,11 @@
     "Confirm password",
     "パスワードの確認"
   ],
-  "本次会话记住密码": [
-    "本次会话记住密码",
-    "本次會話記住密碼",
-    "Remember for this session",
-    "セッション中のみ記憶"
-  ],
   "使用独立密码": [
     "使用独立密码",
     "使用獨立密碼",
     "Use another password",
     "別のパスワードを使用"
-  ],
-  "密码仅保存在内存中，读取密文时才验证。": [
-    "密码仅保存在内存中，读取密文时才验证。",
-    "密碼僅保存在內存中，讀取密文時才驗證。",
-    "Kept in memory only. Verified when opening encrypted content.",
-    "メモリにのみ保持し、復号時に検証します。"
   ],
   "确认": [
     "确认",
@@ -515,12 +491,6 @@
     "Check the password and file",
     "ファイルとパスワードを確認してください"
   ],
-  "输入主密码只影响本次会话，不会修改文件。绿色表示已加载，橙色表示验证失败。关闭插件或立即锁定会清除密码。": [
-    "输入主密码只影响本次会话，不会修改文件。绿色表示已加载，橙色表示验证失败。关闭插件或立即锁定会清除密码。",
-    "輸入主密碼隻影響本次會話，不會修改文件。綠色表示已加載，橙色表示驗證失敗。關閉插件或立即鎖定會清除密碼。",
-    "Entering a password does not modify files. Green means loaded, orange means authentication failed. Locking or disabling clears it.",
-    "入力だけではファイルは変わりません。緑は入力済み、橙は認証失敗です。ロックまたは無効化で消去します。"
-  ],
   "首次输入两次相同的密码。建议使用 12 位随机密码。独立密码仅用于本次操作，请另行保管。": [
     "首次输入两次相同的密码。建议使用 12 位随机密码。独立密码仅用于本次操作，请另行保管。",
     "首次輸入兩次相同的密碼。建議使用 12 位隨機密碼。獨立密碼僅用於本次操作，請另行保管。",
@@ -760,5 +730,107 @@
     "格式、版本或私人規則不匹配",
     "Unsupported format, version or key profile",
     "形式、バージョン、鍵の設定が一致しません"
+  ],
+  "锁定并隐藏主密码": [
+    "锁定并隐藏主密码",
+    "鎖定並隱藏主密碼",
+    "Lock and hide master password",
+    "ロックしてマスターパスワードを隠す"
+  ],
+  "主密码已解锁": [
+    "主密码已解锁",
+    "主密碼已解鎖",
+    "Master password unlocked",
+    "マスターパスワードは解除済みです"
+  ],
+  "未设置": [
+    "未设置",
+    "未設置",
+    "Not set",
+    "未設定"
+  ],
+  "主密码状态已变化": [
+    "主密码状态已变化",
+    "主密碼狀態已變化",
+    "Master password state changed. Please reopen.",
+    "状態が変わりました。開き直してください"
+  ],
+  "主密码不正确": [
+    "主密码不正确",
+    "主密碼不正確",
+    "Incorrect master password",
+    "マスターパスワードが違います"
+  ],
+  "主密码校验信息损坏": [
+    "主密码校验信息损坏",
+    "主密碼校驗信息損壞",
+    "The local password verifier is damaged.",
+    "ローカルの検証データが破損しています"
+  ],
+  "设置主密码": [
+    "设置主密码",
+    "設置主密碼",
+    "Set master password",
+    "マスターパスワードを設定"
+  ],
+  "请先设置主密码": [
+    "请先设置主密码",
+    "請先設置主密碼",
+    "Set your master password in settings first.",
+    "設定でマスターパスワードを設定してください"
+  ],
+  "请解锁当前主密码": [
+    "请解锁当前主密码",
+    "請解鎖當前主密碼",
+    "Unlock with your current master password.",
+    "現在のマスターパスワードで解除してください"
+  ],
+  "独立密码仅用于本次操作，不会更改主密码。": [
+    "独立密码仅用于本次操作，不会更改主密码。",
+    "獨立密碼僅用於本次操作，不會更改主密碼。",
+    "This separate password is for this operation only. It will not change the master password.",
+    "個別パスワードは今回のみ使用し、マスターパスワードは変更しません。"
+  ],
+  "首次设置本机此仓库的主密码（6–12 个字符）。已有笔记请沿用原密码。": [
+    "首次设置本机此仓库的主密码（6–12 个字符）。已有笔记请沿用原密码。",
+    "首次設置本機此倉庫的主密碼（6–12 個字符）。已有筆記請沿用原密碼。",
+    "Set a master password for this vault on this device (6–12 characters). Use your previous password for existing notes.",
+    "この端末の保管庫に6～12文字で設定します。既存のノートには従来のパスワードを使用してください。"
+  ],
+  "请输入当前主密码。解锁不会更改密码。": [
+    "请输入当前主密码。解锁不会更改密码。",
+    "請輸入當前主密碼。解鎖不會更改密碼。",
+    "Enter your current master password. Unlocking does not change it.",
+    "現在のマスターパスワードを入力してください。解除してもパスワードは変わりません。"
+  ],
+  "首次设置后，本机只保存本仓库的加盐校验值。锁定会关闭查看区并清除会话密码，重启后只需输入当前密码解锁。只有修改主密码才会更新它。": [
+    "首次设置后，本机只保存本仓库的加盐校验值。锁定会关闭查看区并清除会话密码，重启后只需输入当前密码解锁。只有修改主密码才会更新它。",
+    "首次設置後，本機只保存本倉庫的加鹽校驗值。鎖定會關閉查看區並清除會話密碼，重啟後只需輸入當前密碼解鎖。只有修改主密碼才會更新它。",
+    "Only a salted verifier is stored locally per vault. Locking closes the viewer and clears the session. After restarting, unlock with the current password. Only Change master password updates it.",
+    "保管庫ごとにソルト付き検証値だけを端末に保存します。ロックで表示とセッションを終了し、再起動後は現在のパスワードで解除します。変更は専用の操作で行います。"
+  ],
+  "没有匹配的密文，仅修改本机主密码。": [
+    "没有匹配的密文，仅修改本机主密码。",
+    "沒有匹配的密文，僅修改本機主密碼。",
+    "No matching ciphertext. Only the local master password will change.",
+    "一致する暗号文がないため、この端末のマスターパスワードのみ変更します。"
+  ],
+  "确认仅修改主密码": [
+    "确认仅修改主密码",
+    "確認僅修改主密碼",
+    "Confirm changing only the master password",
+    "マスターパスワードのみ変更する"
+  ],
+  "主密码已修改": [
+    "主密码已修改",
+    "主密碼已修改",
+    "Master password changed",
+    "マスターパスワードを変更しました"
+  ],
+  "新独立密码（6–12 个字符）": [
+    "新独立密码（6–12 个字符）",
+    "新獨立密碼（6–12 個字符）",
+    "New independent password (6–12 characters)",
+    "新しい個別パスワード（6～12文字）"
   ]
 }

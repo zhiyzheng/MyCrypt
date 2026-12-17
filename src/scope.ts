@@ -63,6 +63,7 @@ export class Picker extends Modal {
       [t('解密'), 'dec'],
       [t('修改独立密码'), 'key'],
     ]) {
+      if (op === 'key' && !this.owner.opts.single) continue
       c.createEl('button', { text: name }).onclick = () => {
         if (!selected.size) {
           count.textContent = t('请先选择笔记')

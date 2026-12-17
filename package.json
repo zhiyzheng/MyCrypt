@@ -18,6 +18,6 @@
     "typescript": "5.9.3"
   },
   "name": "mycrypt",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true
 }
