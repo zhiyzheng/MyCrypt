@@ -1,9 +1,11 @@
+import { checkSelection } from './check-selection'
 import { checkMaster } from './check-master'
 import { testBatch, testRotation } from './check-batch'
 import assert from 'node:assert/strict'
 import { seal, unlock, restore, blocks } from './core'
 import fs from 'node:fs'
 async function test() {
+  checkSelection()
   const p = 'Lab-only-2026!',
     s = '\uFEFF# 笔记🍀\r\n\r\n\u0060\u0060\u0060js\nconsole.log(1)\n\u0060\u0060\u0060\n'
   const a = await seal(s, p),
