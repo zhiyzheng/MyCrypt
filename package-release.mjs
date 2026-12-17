@@ -18,6 +18,10 @@ for (const name of [
   'mycrypt.cjs',
   'MyCrypt-Offline.html',
   'README.md',
+  'README.zh-CN.md',
+  'CHANGELOG.md',
+  'CHANGELOG.zh-CN.md',
+  'PUBLISHING.zh-CN.md',
   'LICENSE',
   'LICENSES.txt',
   'PUBLISHING.md',
@@ -33,7 +37,7 @@ const bundle = (name, list) => {
   )
 }
 bundle('MyCrypt-' + version + '.zip', Object.keys(files))
-bundle('mycrypt-plugin-' + version + '.zip', plugin)
+bundle('mycrypt-plugin-' + version + '.zip', [...plugin, 'LICENSE', 'LICENSES.txt'])
 const hashes = []
 for (const [name, data] of Object.entries(files)) {
   fs.writeFileSync(dest + name, data)

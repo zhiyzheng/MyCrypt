@@ -1,5 +1,30 @@
+MyCrypt Limited Use and Distribution License
 Copyright (c) 2026 zhiyzheng. All rights reserved.
 
-This private project is not distributed under an open-source license.
-No permission for public redistribution is granted.
-Third-party components remain subject to their respective licenses in LICENSES.txt.
+1. Users may download, install and use unmodified releases of MyCrypt,
+   including its desktop plugin, offline HTML tool and command-line tool.
+2. The operator of Obsidian may review, list and distribute unmodified
+   MyCrypt releases, including updates, through Obsidian and its official
+   community directory. This includes displaying the documentation and
+   metadata needed to list and distribute the plugin.
+3. All other rights are reserved. This license does not grant permission
+   to modify, sublicense or redistribute MyCrypt except as stated above.
+   It does not restrict rights granted by applicable law, applicable
+   platform terms or separate third-party licenses.
+4. Third-party components remain under their respective licenses. See
+   LICENSES.txt. This license does not apply to users' notes or files.
+5. To the extent permitted by law, the software is provided as is,
+   without warranties. Keep backups and safeguard your passwords.
+
+MyCrypt 有限使用与分发许可
+版权所有 (c) 2026 zhiyzheng。保留所有权利。
+
+1. 用户可以下载、安装和使用未经修改的 MyCrypt 发布版本，包括桌面插件、
+   离线网页和命令行工具。
+2. Obsidian 运营方可以审核、收录并通过 Obsidian 和官方社区目录分发未经
+   修改的 MyCrypt 发布版本及更新，包括展示收录和分发所需的文档及元数据。
+3. 其他权利均予保留。除上述明确授权外，本许可不授予修改、再许可或再分发
+   MyCrypt 的权利。本许可不限制适用法律、适用平台条款或第三方许可赋予的权利。
+4. 第三方组件仍适用各自的许可，详见 LICENSES.txt。本许可不适用于用户的
+   笔记或文件。
+5. 在法律允许的范围内，软件按原样提供，不作担保。请保留备份并妥善保管密码。

@@ -1,21 +1,32 @@
-# 1.5.0
+# Changelog
 
-- 批量处理使用可展开的文件夹树，支持递归选择、多个文件夹与零散笔记混选，以及整库全选。
-- 显示部分选中状态和每个文件夹的选中数。搜索时保留此前选择，提示筛选外已选数量。
-- 「清空」改为「重置选择」，只取消勾选，不改动笔记。四种界面语言同步更新。
-- 加密格式、主密码和离线工具保持兼容。
+**English** · [简体中文](CHANGELOG.zh-CN.md)
 
-# 1.4.0
+[User guide](README.md) · [Release guide](PUBLISHING.md)
 
-- 主密码分为未设置、已解锁、已锁定。首次输入两次，锁定或重启后仅需验证当前密码。
-- 设置、锁形菜单与命令面板同步显示可用操作。独立密码不会覆盖主密码。
-- 修改主密码先验证原密码，匹配密文写入成功后才更新本机校验值。没有匹配密文时可确认仅修改本机密码。
-- 从 1.3 升级后请在当前设备为此仓库设置一次主密码，建议沿用原密码。已有笔记和离线工具格式不变。
+## 1.5.1
 
-# 1.3.0
+- Added English and Simplified Chinese editions of the user guide, changelog and release guide. Both editions ship in the full download.
+- Updated the limited use and distribution license and included license notices in the plugin ZIP. The plugin code and encryption format are unchanged.
 
-- 在当前笔记页内解锁、编辑和重新加密。实时预览折叠密文，源码模式可检查完整标记。
-- 主密码管理移到设置。扫描全库时按加密块匹配旧密码，列出未匹配项，再确认换密。
-- 简化左侧菜单和右键菜单，新增折叠帮助，支持简体中文、繁体中文、英语、日语。
-- 提供离线 HTML 和 Node.js 工具，继续读取 1.x 格式。
-- 仅限桌面版。请先备份。安全性尚未经过独立审计。
+## 1.5.0
+
+- Select entire folders, subfolders and individual notes together in a collapsible tree.
+- See partial selection states, per-folder counts and the number of selected notes outside the search results.
+- Renamed **Clear** to **Reset selection** in all four interface languages. This action only removes checkmarks.
+- Existing passwords, encrypted files and offline tools remain compatible.
+
+## 1.4.0
+
+- Added separate states for an unset, locked or unlocked master password. After setup, enter the current password once to unlock.
+- Kept settings, the ribbon and commands consistent. Independent passwords no longer replace the master password.
+- Verify the old password before rotation and update the local verifier after successful writes. If no blocks match, you can confirm a local-only change.
+- When upgrading from 1.3, set a master password once per device and vault. Reuse the previous password for existing notes. The offline format is unchanged.
+
+## 1.3.0
+
+- Unlock, edit and re-encrypt protected sections in the current tab. Live Preview folds encrypted blocks and Source mode shows the full markers.
+- Added vault-wide password rotation with a preview of matching and unmatched blocks.
+- Simplified menus, added expandable help and provided English, Simplified Chinese, Traditional Chinese and Japanese interfaces.
+- Included offline HTML and Node.js tools that read the 1.x format.
+- Desktop only. Keep backups. MyCrypt has not undergone an independent security audit.

@@ -1,15 +1,17 @@
 # MyCrypt
 
-MyCrypt 是桌面版 Obsidian 的 Markdown 加密插件。可以保护整篇笔记或指定段落，也可以用离线网页和命令行工具恢复文件。笔记采用自包含的 UTF-8 文本格式，解密无需 Obsidian、服务器或在线账户。
+**English** · [简体中文](README.zh-CN.md)
 
-**先用虚构笔记试一次，再把真实资料交给插件。** 忘记密码无法恢复。请把密码和一份可信的离线工具分别保管。项目尚未经过独立安全审计。
+Encrypt a whole Markdown note or just the passages you want to keep private in Obsidian Desktop. Open encrypted notes in the current tab, or recover them without Obsidian using the standalone HTML page or Node.js CLI. Each encrypted block carries its own recovery parameters. You still need its password.
 
-[下载版本包](https://github.com/zhiyzheng/MyCrypt/releases/latest) · [上架和更新指南](PUBLISHING.md) · [更新记录](CHANGELOG.md)
+[Download](https://github.com/zhiyzheng/MyCrypt/releases/latest) · [Changelog](CHANGELOG.md) · [Release guide](PUBLISHING.md)
 
-## 安装和升级
+**Try a disposable note first.** Lost passwords cannot be recovered. Keep a trusted copy of the recovery tools separate from your passwords. MyCrypt has not undergone an independent security audit.
 
-1. 使用有权访问此私有仓库的 GitHub 账号登录，打开 Releases。只安装插件请下载 `mycrypt-plugin-版本号.zip`，需要网页和命令行则下载 `MyCrypt-版本号.zip`。GitHub 自动生成的 Source code 包需要自己编译。
-2. 解压，把整个 `mycrypt` 文件夹放进目标仓库的 `.obsidian/plugins/`。如使用自定义配置目录，替换 `.obsidian`。macOS 访达中可按 ⌘ Shift . 显示隐藏目录。文件应直接位于以下位置，不要多套一层文件夹。
+## Install or update
+
+1. Download `mycrypt-plugin-<version>.zip` from [GitHub Releases](https://github.com/zhiyzheng/MyCrypt/releases/latest) for the plugin alone, or `MyCrypt-<version>.zip` for the plugin and offline tools. GitHub’s automatic source archives require a build.
+2. Extract the entire `mycrypt` folder into your vault's plugin directory. Substitute your custom configuration directory if you changed the default. On macOS, press **⌘ Shift .** in Finder to show hidden files. Check for this layout.
 
 ```text
 .obsidian/plugins/mycrypt/
@@ -18,90 +20,92 @@ MyCrypt 是桌面版 Obsidian 的 Markdown 加密插件。可以保护整篇笔�
 └── styles.css
 ```
 
-3. 重启桌面版 Obsidian，在「设置 → 第三方插件」确认允许自己信任的插件，启用 MyCrypt。左侧出现锁形按钮。要求 Obsidian 1.11.0 或以上，实测环境为 macOS 桌面版。未验证其他桌面系统。
-4. 私有版本升级时，先备份、关闭未保存的编辑、停用插件，只更换以上三个文件，保留本地 `data.json`，再重新启用。无需重加密 1.x 笔记。这里的格式与 Meld Encrypt 不互通。
+3. Restart Obsidian Desktop and enable MyCrypt under **Settings → Community plugins**. Look for the lock icon in the ribbon. MyCrypt requires Obsidian 1.11.0 or later. Testing has focused on macOS. Other desktop systems remain unverified.
+4. For manual updates, back up your notes, save edits, disable MyCrypt, replace only the three files above and re-enable it. Keep your local data.json. MyCrypt 1.x notes need no conversion. Meld Encrypt uses a different format.
 
-## 第一次试用
+## Try a round trip
 
-先在「设置 → MyCrypt → 输入主密码」输入两次相同密码，点「设置主密码」。再新建一篇测试笔记，输入一行公开文字，在空行打开左侧锁形菜单，选「插入加密内容」。在弹窗里输入一段虚构资料，用已解锁的主密码加密保存。切换实时预览，点击「已加密内容」查看，点「编辑」修改后选择「加密保存」。关闭查看区，切到源码模式，确认只看见公开文字和 🔒 标记。最后将这份 Markdown 拖到本机其他目录，用离线网页打开验证。
+In **Settings → MyCrypt → Enter master password**, enter the same password twice and choose **Set master password**. Write a public sentence in a new note. On a blank line, open the lock menu and choose **Insert encrypted content**. Enter some fictional information and save.
 
-源码中的 `vector.md` 是公开测试向量。用 `Lab-only-2026!` 解开应得到「公开 TEST私密🍀」。这是公开密码，不能用于真实笔记。长密码请使用独立密码或离线工具验证。
+In Live Preview, click the encrypted marker. Edit the passage and choose **Save encrypted**. Close the viewer and switch to Source mode. You should see the public sentence and a 🔒 marker containing ciphertext. Open a copy of the file in the offline HTML tool to verify recovery.
 
-## 在 Obsidian 中使用
+The public test file [vector.md](https://github.com/zhiyzheng/MyCrypt/blob/main/vector.md) decrypts to `公开 TEST私密🍀` with `Lab-only-2026!`. Use the offline tool or an independent password for this long example. Never use this public password for real notes.
 
-| 需求 | 操作与结果 |
+## Work with notes
+
+| Task | How it works |
 | --- | --- |
-| 整篇加密 | 打开非空明文笔记，进入编辑模式，点「加密全文」。包括属性在内的正文变为一个密文块。 |
-| 局部加密 | 选中文字，右键 → MyCrypt → 加密选中内容。新秘密建议直接用「插入加密内容」，避免明文先进入撤销或快照。 |
-| 解锁全文并查看 | 实时预览点锁形标记，或点左侧菜单。解锁内容显示在当前页的独立区域，不写入 Markdown 编辑器。未匹配的段落可分别输入独立密码。 |
-| 修改受保护内容 | 点击「编辑」，修改已解锁的区域后加密保存。未解锁块和普通文字保持原样。切换笔记、关闭、锁定或在查看区闲置 5 分钟都会丢弃未保存的修改。 |
-| 取出明文 | 全部解锁后点「更多操作」，选择复制全文、导出解密副本或永久解密。最后一项会替换原笔记。 |
-| 文件夹或多篇 | 右键文件夹或文件列表中的多选项 → MyCrypt。也可以用「批量处理」跨目录勾选、筛选或全选。确认清单后原地写入。 |
-| 帮助与语言 | 「插件设置」可跟随 Obsidian 或选择简体中文、繁体中文、English、日本語。下方展开各项说明。 |
+| Encrypt a note | Open a nonempty plaintext note in editing mode and choose **Encrypt note**. The body and properties become one encrypted block. |
+| Protect a passage | Select text and right-click **MyCrypt → Encrypt selection**. For new secrets, use **Insert encrypted content** to avoid putting plaintext in the ordinary editor first. |
+| Read a note | Click a marker in Live Preview or choose **Unlock and view note**. A separate area in the current tab displays the text. Supply other passwords for unmatched sections. |
+| Edit a protected section | Choose **Edit**, change the unlocked sections and save encrypted. Locked blocks and ordinary text remain intact. Switching notes, closing, locking or leaving the viewer idle for five minutes discards unsaved edits. |
+| Retrieve plaintext | After unlocking every section, open **More actions** to copy, export or permanently decrypt the note. Permanent decryption replaces the original with plaintext. |
+| Process multiple notes | Right-click a folder or selected files, or choose **Batch operations**. Review the full paths before confirming in-place changes. |
+| Change languages | Follow Obsidian or choose English, Simplified Chinese, Traditional Chinese or Japanese in settings. Expand the help topics below the controls. |
 
-实时预览折叠完整标记，源码模式可检查密文。请勿手工改动标记。若当前视图没有可用操作，切换到 Markdown 编辑模式或用命令面板搜索 MyCrypt。
+Source mode shows the full ciphertext. Avoid editing the markers by hand. If a command is unavailable, switch to editing mode or search for MyCrypt in the command palette.
 
-### 按文件夹批量选择
+### Select folders and files
 
-在左侧锁形菜单点「批量处理」。只有含 Markdown 的文件夹才会列出。笔记较多（超过 150 篇）时，顶层文件夹默认折叠。点文件夹旁的箭头展开或折叠，勾选框负责选择。
+Open **Batch operations**. Only folders containing Markdown appear. Top-level folders start collapsed in vaults with more than 150 notes. Use the arrows to expand folders and the checkboxes to select them.
 
-- **全选所有文件**会选择本库全部 Markdown，包括当前搜索结果之外的笔记。也可以只勾选几个文件夹和任意零散笔记。
-- 勾选文件夹包含子目录。可以单独取消其中的笔记，父文件夹显示横线，右侧显示已选数和总数。同一文件只处理一次。
-- 输入文件名或路径后，勾选文件夹只影响匹配项。「选中筛选结果」追加全部匹配项，之前选择的其他笔记仍然保留。顶部会提示筛选外的已选数量。
-- **重置选择**取消所有勾选，包括筛选外的选择。不会修改、删除笔记，也不会清除搜索词。选择完成后再点加密、解密或修改独立密码，核对预览中的完整路径后确认。
+- **Select all files** includes every Markdown note, even outside a filter. You can also mix folders and individual notes.
+- Checking a folder includes its descendants. Uncheck exceptions individually. A dash means a partial selection. Counts show selected and total files. Overlapping selections never process a file twice.
+- Search by name or path. While filtering, folder checkboxes affect matching files only. **Select matches** adds matches and keeps previous choices. The counter shows how many selected notes are outside the filter.
+- **Reset selection** removes all checks, including hidden ones. It leaves the search text and files untouched. Choose encryption, decryption or a password change and verify the preview.
 
-### 主密码、独立密码与换密
+### Passwords and locking
 
-| 本机当前仓库的状态 | 可用操作 |
+| State on this device and vault | Available action |
 | --- | --- |
-| 未设置 | 「输入主密码」输入两次并确认。只设置本机校验值，不改动已有文件。 |
-| 已解锁 | 「修改主密码」或「锁定并隐藏主密码」。 |
-| 已锁定 | 「解锁」只需输入一次当前密码。输错仍然锁定，无法把尝试输入的密码设为新密码。 |
+| Not set | Enter and confirm a master password. This establishes local verification without changing existing notes. |
+| Unlocked | Change the master password or lock and hide it. |
+| Locked | Unlock with the current password once. A wrong password leaves the vault session locked. |
 
-**从 1.3 升级**时，旧版本没有保存主密码校验值，因此首次需明确设置一次。已有加密笔记建议沿用原密码。输入新值不会让它自动解开旧密文。主密码长度为 6–12 个字符，建议使用 12 位随机密码。若以前用的是更长的口令，可用独立密码或离线工具处理。
+**Upgrading from 1.3** requires one-time setup. Use your previous password for existing notes. A new password cannot unlock older ciphertext. The master password accepts 6–12 characters. Prefer 12 randomly generated characters. Short passwords are vulnerable to offline guessing. For longer passphrases, use independent passwords or the recovery tools.
 
-- 本机的 Obsidian 仓库本地存储仅保存 16 字节随机盐与 Argon2id 校验值（64 MiB、3 轮、4 个通道），不写入插件配置或 Markdown。它能验证密码，也可被用于离线猜测，请妥善保护本机。锁定、重启或禁用插件均清除内存中的会话密码。锁定不会重新保护已写回的明文。
-- 校验信息不随笔记同步。换设备、清除本地存储或在另一设备换密后，本机可能需要重新设置或更新主密码。清除校验信息不能解密旧文件。独立密码只用于本次操作，不会解锁、替换主密码。独立密码至少 6 个字符，最多 512 个 UTF-16 单元。
-- 默认闲置 15 分钟后锁定，可调整。Mac 锁屏联动优先使用 Electron 事件，若不可用会在有活动会话时通过系统自带的 `/usr/sbin/ioreg` 查询锁屏状态，可能延迟。请在离开前主动锁定。
-- **全库换密**在「插件设置 → 修改主密码」。先解锁，再输入原密码和新密码，点「全库扫描」。原密码必须与本机校验值匹配。可修改和未匹配按密文块统计，未加密按文件统计。核对列表后勾选确认。只重新包装可验证的数据密钥，不改变正文密文和局部位置。异常标记所在笔记可能整体跳过。匹配文件写入成功后才更新本机校验值。若没有匹配的密文，也可以明确确认仅修改本机主密码。
-- **局部换密**用「批量处理 → 修改独立密码」指定范围，不影响其他文件和当前主密码。无法用旧密码认证的段落保持原样。普通批量加密或解密则要求整批密文同一密码，一处失败就停止预检。批量加密将局部密文转成整篇密文，随后解密不会恢复先前的局部标记。
+- Obsidian’s vault-specific local storage holds a random 16-byte salt and an Argon2id verifier (64 MiB, three passes, four lanes). It can be used to test guesses offline. The verifier stays outside plugin configuration and Markdown files. Locking, restarting or disabling the plugin clears the session password. Locking cannot undo an earlier plaintext export or write.
+- Verification data does not sync with notes. A different device, cleared local storage or rotation elsewhere may require local setup or an update. Removing the verifier cannot decrypt notes. Independent passwords apply only to the operation and do not replace the master password. They accept at least six characters and at most 512 UTF-16 units.
+- The default idle timeout is 15 minutes. On macOS, optional screen-lock detection uses Electron events or, if unavailable, checks lock status with the system utility `/usr/sbin/ioreg` during active sessions. Detection may lag. Lock manually before leaving.
+- To **change the master password**, unlock, enter the old and new passwords in settings, and scan the vault. Review matching and unmatched blocks and the number of plaintext files. Only matching data keys are rewrapped. Encrypted bodies and section positions stay the same. Malformed notes may be skipped. The local verifier changes after successful writes. If nothing matches, you can explicitly confirm a local-only change.
+- To **change an independent password**, select the relevant notes in Batch operations. Unmatched blocks retain their passwords. Ordinary batch encryption and decryption require a common password. A mismatch stops preflight. Encrypting partially protected notes turns them into whole encrypted notes. Decryption will not recreate the old section boundaries.
 
-写入前请先备份、保存并尽量关闭目标笔记、暂停自动同步。插件会检查变更并在写入失败时尝试回滚。跨文件更新不是原子操作，断电、崩溃或并发修改可能导致部分完成。先检查异常清单再恢复同步。
+Back up files, save and close affected notes where possible, and pause synchronization before bulk writes. MyCrypt checks for changes and attempts rollback on errors. A crash or concurrent change can leave a partially completed batch. Inspect any warnings before resuming sync.
 
-## 不安装 Obsidian 也能使用
+## Recover files without Obsidian
 
-### 离线网页
+### Offline HTML
 
-用桌面 Chrome 打开下载的 `MyCrypt-Offline.html`。页面内嵌依赖，不需要网络。单文件可打开或粘贴 UTF-8 Markdown，输入密码后选「解密查看」「整篇加密」或「加密选区」，再另存副本。不同密码的段落请逐个选中完整的 🔒⟦…⟧ 标记解密，结果只替换本次选区。页面在闲置 5 分钟后清空，已下载文件不会删除。
+Open `MyCrypt-Offline.html` in desktop Chrome. Dependencies are embedded. Open or paste UTF-8 Markdown and enter the password. Choose decryption, whole-note encryption or selection encryption, then save a copy. For mixed passwords, select a complete 🔒⟦…⟧ block and process one at a time. Each result replaces only the current selection. The page clears after five idle minutes. Downloaded files remain on disk.
 
-目录模式点「选择目录」，核对路径并输入密码。加密需再次确认。点「加密目录」或「解密目录」，完成后下载 ZIP。浏览器可能把选择本地文件夹称为上传，处理均在本机进行。ZIP 保留 Markdown 的相对层级，压缩包本身没有密码。解密后的 ZIP 包含明文。
+For folders, choose the directory, review the paths and enter the password. Confirm it for encryption. Choose the folder operation and download the ZIP. Some browsers describe folder selection as an upload. The page processes the files locally. ZIPs preserve relative paths and have no archive password. Decrypted ZIPs contain plaintext.
 
-### 命令行
+### Command line
 
-在含有 `mycrypt.cjs` 的目录下打开终端，使用 Node.js 22.12 或更新的兼容版本。密码通过交互终端隐藏输入，无须放在参数里。
+Use Node.js 22.12 or a compatible newer release. In the folder containing `mycrypt.cjs`, run one of these commands. Password input is hidden at the terminal prompt.
 
 ```sh
 node mycrypt.cjs inspect "./Notes"
 node mycrypt.cjs encrypt "./Notes" "./Encrypted"
 node mycrypt.cjs decrypt "./Encrypted" "./Recovered"
 node mycrypt.cjs rekey "./Encrypted" "./Rotated"
-node mycrypt.cjs decrypt "./Encrypted/日记.md" "./日记副本.md"
+node mycrypt.cjs decrypt "./Encrypted/Diary.md" "./Diary-copy.md"
 ```
 
-`inspect` 仅统计格式标记，不验证密码。其余命令保留输入并创建新文件或新目录。输出路径必须不存在，父目录须存在，且输出应在输入目录外。命令行换密要求所有密文都匹配旧密码，明文原样复制。要跳过不匹配的密码，请在插件中扫描换密。
+`inspect` counts markers without authenticating them. Other commands preserve the input. Choose a new output path outside the input directory with an existing parent. CLI rotation requires every block to match the old password and copies ordinary text unchanged. To skip unmatched blocks, use the plugin’s rotation scan.
 
-网页和命令行目录模式都只处理非隐藏 Markdown，忽略附件和隐藏目录。命令行跳过符号链接。解密时普通 Markdown 也会原样复制。工具在内存中准备结果，较大目录请分批，输出中途写入失败时可能已有部分副本。
+Folder operations in both tools include only non-hidden Markdown. They omit attachments and hidden directories. The CLI skips symbolic links. Plaintext files pass through unchanged during decryption. Use smaller batches for large directories because results are prepared in memory. Output failures may leave partial copies.
 
-## 安全与 Git 备份
+## Security and Git backups
 
-- 保护的是选定正文。文件名、路径、长度、时间、附件、未加密部分及 Git 历史仍可见。加密前已提交的明文需要单独处理。更换密码无法撤销对历史版本的访问。若旧数据密钥已泄露，需要使用全新数据密钥重新加密。
-- 密码、明文、复制内容可能存在于运行时内存、剪贴板、系统备份或其他插件中。JavaScript 不能保证清零所有副本。只在可信设备上使用可信的插件和下载包。请把明文副本和密码放在同步目录外，提交前检查实际暂存区。
-- 源码中的 `pre-commit` 是可选示例，只检查根目录「私密/」下已暂存文件是否外观符合整篇密文格式。不会自动安装，不能验证真实性，也不能代替备份。
-- 格式 v1 使用公开的字符重排和标识 `c9361a23cce51030`，安全性依赖强密码。Argon2id 参数为 64 MiB、3 轮、4 通道、16 字节随机盐，输出 32 字节密钥。XChaCha20-Poly1305 分别保护文档密钥和正文。每块独立认证，不能阻止整块删除、重放或回滚。详见 [密钥规则](src/personal.ts) 与 [格式实现](src/core.ts)。
+- File names, paths, size, timestamps, attachments, unprotected text and Git history remain visible. Encrypting today cannot remove earlier plaintext commits. Password rotation cannot revoke access to older versions. If a data key is compromised, re-encrypt with a fresh data key.
+- Plaintext can remain in memory, undo history, snapshots, the clipboard, backups or other plugins. JavaScript cannot guarantee every copy is erased. Use trusted devices and downloads. Keep plaintext exports outside synced folders. Inspect staged changes before committing.
+- The optional `pre-commit` example checks the shape of staged whole-note markers only under the top-level folder `私密/`. It is not installed automatically and does not verify authenticity.
+- Format v1 uses the public profile `c9361a23cce51030`. The character permutation adds no password entropy. Argon2id derives 32 bytes with 64 MiB, three passes, four lanes and a random 16-byte salt. XChaCha20-Poly1305 protects the data key and content separately. Per-block authentication cannot prevent deletion, replay or rollback of whole blocks. See the [profile](https://github.com/zhiyzheng/MyCrypt/blob/main/src/personal.ts) and [format code](https://github.com/zhiyzheng/MyCrypt/blob/main/src/core.ts).
 
-## 开发
+## Development
 
-使用 Node.js 22.12+ 和 npm。在源码根目录执行以下命令。
+From the source root with Node.js 22.12+ and npm, run the following commands.
 
 ```sh
 npm ci
@@ -111,4 +115,10 @@ npm run build
 npm run release
 ```
 
-最后一条命令只在本地检查、测试、构建并打包到 `dist/版本号/`，不上传。发布步骤和上架前检查见 [PUBLISHING.md](PUBLISHING.md)。本项目保持私有，发布权限与第三方许可见 [LICENSE](LICENSE) 和 [LICENSES.txt](LICENSES.txt)。
+The release script runs checks, tests and a build, then creates local packages under `dist/<version>/`. It does not upload anything. See the [release guide](PUBLISHING.md).
+
+## Privacy and license
+
+MyCrypt is an independent community plugin. It requires no payment, account or network connection. There are no ads or telemetry. The plugin reads notes in the selected vault and asks before batch writes. Optional macOS lock detection may run the system utility described above. Copy and export actions send plaintext to the clipboard or downloads folder. The offline tools process files and folders you choose, including locations outside the vault.
+
+The [limited use and distribution license](LICENSE) permits users to download, install and use unmodified releases and permits Obsidian to distribute them through official channels. Other rights are reserved. See [third-party notices](LICENSES.txt).
