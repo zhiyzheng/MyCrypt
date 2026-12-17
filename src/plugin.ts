@@ -89,7 +89,7 @@ export default class Main extends Plugin {
   pick = () => new Picker(this, this.group).open()
   prefs = () => {
     const m = new Modal(this.app),
-      tab = new Tab(this, true)
+      tab = new Tab(this)
     m.onOpen = () => {
       m.contentEl.appendChild(tab.containerEl)
       tab.containerEl.show()

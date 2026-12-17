@@ -2,7 +2,6 @@ import type Main from './plugin'
 import {
   type SettingDefinitionRender,
   Platform,
-  requireApiVersion,
   PluginSettingTab,
   Notice,
   Modal,
@@ -127,23 +126,24 @@ export class Preferences extends Modal {
   }
 }
 export class Tab extends PluginSettingTab {
-  constructor(
-    public owner: Main,
-    private standalone = false,
-  ) {
+  constructor(public owner: Main) {
     super(owner.app, owner)
   }
+  private mounted = new Map<string, Setting>()
   redraw() {
-    if (!this.standalone && requireApiVersion('1.13.0')) {
-      this.update()
-      return
+    for (const { key, name, render } of this.rows()) {
+      const row = this.mounted.get(key)
+      if (!row) continue
+      row.settingEl.querySelector('.mc-help-list')?.remove()
+      row.clear().setName(name)
+      render(row)
     }
-    this.renderStandalone()
   }
   display() {
     this.renderStandalone()
   }
   renderStandalone() {
+    this.mounted.clear()
     this.containerEl.empty()
     for (const row of this.rows()) row.render(new Setting(this.containerEl).setName(row.name))
   }
@@ -157,17 +157,20 @@ export class Tab extends PluginSettingTab {
         new Notice(errorText(e))
       })
     }
-    const rows: { name: string; render: (setting: Setting) => void }[] = []
+    const rows: { key: string; name: string; render: (setting: Setting) => void }[] = []
     const add = (key: string, render: (s: Setting) => void) => {
       rows.push({
+        key,
         name: t(key),
         render: (setting) => {
+          this.mounted.set(key, setting)
+          setting.setName(t(key))
           o.tab = this
           render(setting)
         },
       })
     }
-    add('界面语言', (row) =>
+    add('界面语言', (row) => {
       row.addDropdown((d) =>
         d
           .addOptions({
@@ -184,8 +187,8 @@ export class Tab extends PluginSettingTab {
             o.translate()
             this.redraw()
           }),
-      ),
-    )
+      )
+    })
     add('主密码', (row) => {
       row.setDesc(t(o.master.status))
       row.addButton((b) =>
@@ -216,7 +219,7 @@ export class Tab extends PluginSettingTab {
         )
       })
     }
-    add('闲置后锁定', (row) =>
+    add('闲置后锁定', (row) => {
       row.addDropdown((d) =>
         d
           .addOptions(Object.fromEntries([1, 5, 15, 30, 60].map((n) => [n, n + ' ' + t('分钟')])))
@@ -225,8 +228,8 @@ export class Tab extends PluginSettingTab {
             o.opts.idle = Number(v)
             persist()
           }),
-      ),
-    )
+      )
+    })
     add('使用说明', (row) => {
       row.setHeading()
       const c = row.settingEl.createDiv({ cls: 'mc-help-list' })
@@ -274,6 +277,7 @@ export class Tab extends PluginSettingTab {
   }
   hide() {
     if (this.owner.tab === this) this.owner.tab = null
+    this.mounted.clear()
     this.containerEl.empty()
   }
 }
