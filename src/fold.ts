@@ -1,9 +1,9 @@
 import { editorInfoField, editorLivePreviewField } from 'obsidian'
-import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view'
+import { type ViewUpdate, Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view'
 import { t } from './i18n'
 class Chip extends WidgetType {
   constructor(
-    public open: any,
+    public open: (info: unknown) => void,
     public title: string,
   ) {
     super()
@@ -12,7 +12,7 @@ class Chip extends WidgetType {
     return other.title === this.title
   }
   toDOM(view: EditorView) {
-    const b = view.dom.ownerDocument.createElement('button')
+    const b = createEl('button')
     b.className = 'mc-chip'
     b.textContent = '🔒 ' + this.title
     b.onclick = (e) => {
@@ -22,14 +22,14 @@ class Chip extends WidgetType {
     return b
   }
 }
-export function folding(open: any) {
+export function folding(open: (info: unknown) => void) {
   return ViewPlugin.fromClass(
     class {
       decorations = Decoration.none
       constructor(v: EditorView) {
         this.render(v)
       }
-      update(u: any) {
+      update(u: ViewUpdate) {
         if (
           u.docChanged ||
           u.viewportChanged ||
@@ -52,7 +52,7 @@ export function folding(open: any) {
         ) {
           const line = doc.line(i)
           for (const m of line.text.matchAll(/🔒⟦MyCrypt:[^⟦⟧\s]+⟧/gu)) {
-            const start = line.from + m.index!
+            const start = line.from + m.index
             ranges.push(
               Decoration.replace({ widget: new Chip(open, t('已加密内容 · 点击查看')) }).range(
                 start,

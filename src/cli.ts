@@ -42,11 +42,11 @@ async function main() {
       fs.readFileSync(name ? path.join(input, name) : input),
     )
   if (cmd === 'inspect') {
-    for (const name of files) console.log(name || input, '密文数量', blocks(load(name)).length)
+    for (const name of files) console.info(name || input, '密文数量', blocks(load(name)).length)
     return
   }
   if (!process.stdin.isTTY) throw Error('请在交互终端中输入密码')
-  console.log(
+  console.info(
     '共',
     files.length,
     '篇。只输出 Markdown 副本，保留源文件。' +
@@ -89,12 +89,12 @@ async function main() {
       if (dir) fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
       fs.writeFileSync(target, data, { flag: 'wx', mode: 0o600 })
     }
-    console.log('已另存至', output)
+    console.info('已另存至', output)
   } finally {
     rl.close()
   }
 }
 main().catch((e) => {
-  console.error(e.message)
+  console.error(e instanceof Error ? e.message : '操作失败')
   process.exitCode = 1
 })

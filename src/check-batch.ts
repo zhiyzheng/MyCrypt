@@ -48,7 +48,7 @@ export async function testBatch() {
   files[1].text = await seal('different', 'anotherpassword')
   await assert.rejects(run(true))
   assert.equal(files[0].text, first)
-  console.log(
+  console.info(
     'PASS: 6–12, recursive batch logic, mixed blocks, rollback, skip, wrong key preflight',
   )
 }
@@ -69,5 +69,5 @@ export async function testRotation() {
     language(locale)
     assert.ok(t('解锁全文并查看'))
   }
-  console.log('PASS: mixed key rotation, cancellation, languages')
+  console.info('PASS: mixed key rotation, cancellation, languages')
 }

@@ -1,24 +1,25 @@
-import { PluginSettingTab, Modal, Setting } from 'obsidian'
+import type Main from './plugin'
+import { type SettingDefinitionRender, PluginSettingTab, Modal, Setting } from 'obsidian'
 import { check } from './core'
 import { t, errorText } from './i18n'
-export function field(c: any, name: string) {
+export function field(c: HTMLElement, name: string) {
   const el = c.createEl('input', { type: 'password', placeholder: t(name), cls: 'mc-field' })
   el.autocomplete = 'new-password'
   return el
 }
-export function option(c: any, name: string, on = false) {
+export function option(c: HTMLElement, name: string, on = false) {
   const label = c.createEl('label', { cls: 'mc-row' })
   const input = label.createEl('input', { type: 'checkbox' })
   input.checked = on
   label.appendText(' ' + t(name))
   return input
 }
-export function button(c: any, label: string, fn: any, cls = '') {
+export function button(c: HTMLElement, label: string, fn: (event: MouseEvent) => void, cls = '') {
   const b = c.createEl('button', { text: t(label), cls })
   b.onclick = fn
   return b
 }
-export function credentials(c: any, o: any, confirm: boolean) {
+export function credentials(c: HTMLElement, o: Main, confirm: boolean) {
   const box = c.createDiv({ cls: 'mc-fields' })
   const a = field(box, '密码'),
     b = field(box, '确认密码')
@@ -61,7 +62,7 @@ export function credentials(c: any, o: any, confirm: boolean) {
   }
 }
 export class Preferences extends Modal {
-  constructor(public owner: any) {
+  constructor(public owner: Main) {
     super(owner.app)
   }
   onOpen() {
@@ -111,101 +112,139 @@ export class Preferences extends Modal {
   }
 }
 export class Tab extends PluginSettingTab {
-  constructor(public owner: any) {
+  constructor(
+    public owner: Main,
+    private standalone = false,
+  ) {
     super(owner.app, owner)
   }
+  redraw() {
+    if (!this.standalone && typeof this.update === 'function') this.update()
+    else this.display()
+  }
   display() {
-    const c = this.containerEl,
-      o = this.owner
-    c.empty()
-    o.tab = this
-    new Setting(c).setName(t('界面语言')).addDropdown((d) =>
-      d
-        .addOptions({
-          auto: t('跟随 Obsidian'),
-          zh: '简体中文',
-          'zh-TW': '繁體中文',
-          en: 'English',
-          ja: '日本語',
-        })
-        .setValue(o.opts.lang)
-        .onChange(async (v) => {
-          o.opts.lang = v
-          await o.saveData(o.opts)
-          o.translate()
-          this.display()
+    this.containerEl.empty()
+    for (const row of this.rows()) row.render(new Setting(this.containerEl).setName(row.name))
+  }
+  getSettingDefinitions(): SettingDefinitionRender[] {
+    return this.rows()
+  }
+  private rows() {
+    const o = this.owner
+    const rows: { name: string; render: (setting: Setting) => void }[] = []
+    const add = (key: string, render: (s: Setting) => void) => {
+      rows.push({
+        name: t(key),
+        render: (setting) => {
+          o.tab = this
+          render(setting)
+        },
+      })
+    }
+    add('界面语言', (row) =>
+      row.addDropdown((d) =>
+        d
+          .addOptions({
+            auto: t('跟随 Obsidian'),
+            zh: '简体中文',
+            'zh-TW': '繁體中文',
+            en: 'English',
+            ja: '日本語',
+          })
+          .setValue(o.opts.lang)
+          .onChange(async (v) => {
+            o.opts.lang = v
+            await o.saveData(o.opts)
+            o.translate()
+            this.redraw()
+          }),
+      ),
+    )
+    add('主密码', (row) => {
+      row.setDesc(t(o.master.status))
+      row.addButton((b) =>
+        b.setButtonText(t(o.master.action)).onClick(() => {
+          if (o.secret) o.group(o.app.vault.getMarkdownFiles(), 'global')
+          else o.ask()
         }),
-    )
-    const row = new Setting(c).setName(t('主密码')).setDesc(t(o.master.status))
-    row.addButton((b) =>
-      b.setButtonText(t(o.master.action)).onClick(() => {
-        if (o.secret) o.group(o.app.vault.getMarkdownFiles(), 'global')
-        else o.ask()
-      }),
-    )
-    if (o.secret)
-      row.addButton((b) => b.setButtonText(t('锁定并隐藏主密码')).onClick(() => o.lock()))
+      )
+      if (o.secret)
+        row.addButton((b) => b.setButtonText(t('锁定并隐藏主密码')).onClick(() => o.lock()))
+    })
     for (const [key, title] of [
       ['single', '允许独立密码'],
       ['startup', '启动时提示输入主密码'],
       ['screen', 'Mac 锁屏时锁定'],
-    ]) {
+    ] as const) {
       if (key === 'screen' && process.platform !== 'darwin') continue
-      new Setting(c).setName(t(title)).addToggle((toggle) =>
-        toggle.setValue(o.opts[key]).onChange(async (value) => {
-          o.opts[key] = value
-          await o.saveData(o.opts)
-        }),
-      )
+      add(title, (row) => {
+        if (key === 'screen' && !o.screenAvailable) {
+          row.setDesc(t('无法监听 Mac 锁屏，请手动锁定或使用闲置锁定。'))
+          return
+        }
+        row.addToggle((toggle) =>
+          toggle.setValue(o.opts[key]).onChange(async (value) => {
+            o.opts[key] = value
+            await o.saveData(o.opts)
+          }),
+        )
+      })
     }
-    new Setting(c).setName(t('闲置后锁定')).addDropdown((d) =>
-      d
-        .addOptions(Object.fromEntries([1, 5, 15, 30, 60].map((n) => [n, n + ' ' + t('分钟')])))
-        .setValue(String(o.opts.idle))
-        .onChange(async (v) => {
-          o.opts.idle = Number(v)
-          await o.saveData(o.opts)
-        }),
+    add('闲置后锁定', (row) =>
+      row.addDropdown((d) =>
+        d
+          .addOptions(Object.fromEntries([1, 5, 15, 30, 60].map((n) => [n, n + ' ' + t('分钟')])))
+          .setValue(String(o.opts.idle))
+          .onChange(async (v) => {
+            o.opts.idle = Number(v)
+            await o.saveData(o.opts)
+          }),
+      ),
     )
-    c.createEl('h3', { text: t('使用说明') })
-    for (const [topic, body] of [
-      [
-        '全选所有文件',
-        '勾选文件夹会递归选择其中的笔记。筛选时仅影响匹配项。重置选择只取消勾选，不更改文件。',
-      ],
-      [
-        '主密码',
-        '首次设置后，本机只保存本仓库的加盐校验值。锁定会关闭查看区并清除会话密码，重启后只需输入当前密码解锁。只有修改主密码才会更新它。',
-      ],
-      [
-        '允许独立密码',
-        '首次输入两次相同的密码。建议使用 12 位随机密码。独立密码仅用于本次操作，请另行保管。',
-      ],
-      [
-        '加密全文',
-        '选中文字后加密选区。新内容可直接插入，避免先把明文写进笔记。整篇加密不保护文件名或附件。',
-      ],
-      [
-        '解锁全文并查看',
-        '在当前页查看和修改加密区域。保存时仅写回密文。切换笔记、关闭或闲置 5 分钟会丢弃未保存的编辑。',
-      ],
-      [
-        '批量处理',
-        '批量加密会把局部密文转成整篇密文。批量解密会写回明文。请先备份并暂停同步，混合密码请分组处理。',
-      ],
-      [
-        '修改主密码',
-        '扫描全库并确认后，只替换匹配的密钥包装。旧提交仍能用旧密码解密。丢失密码无法找回。',
-      ],
-      [
-        '离线恢复',
-        '从私有或公开版本包打开 MyCrypt-Offline.html，选择文件或目录并输入密码。明文副本请放在同步目录外。',
-      ],
-    ]) {
-      const d = c.createEl('details', { cls: 'mc-help' })
-      d.createEl('summary', { text: t(topic) })
-      d.createEl('p', { text: t(body) })
-    }
+    add('使用说明', (row) => {
+      row.setHeading()
+      const c = row.settingEl.createDiv({ cls: 'mc-help-list' })
+      row.settingEl.addClass('mc-help-heading')
+      for (const [topic, body] of [
+        [
+          '全选所有文件',
+          '勾选文件夹会递归选择其中的笔记。筛选时仅影响匹配项。重置选择只取消勾选，不更改文件。',
+        ],
+        [
+          '主密码',
+          '首次设置后，本机只保存本仓库的加盐校验值。锁定会关闭查看区并清除会话密码，重启后只需输入当前密码解锁。只有修改主密码才会更新它。',
+        ],
+        [
+          '允许独立密码',
+          '首次输入两次相同的密码。建议使用 12 位随机密码。独立密码仅用于本次操作，请另行保管。',
+        ],
+        [
+          '加密全文',
+          '选中文字后加密选区。新内容可直接插入，避免先把明文写进笔记。整篇加密不保护文件名或附件。',
+        ],
+        [
+          '解锁全文并查看',
+          '在当前页查看和修改加密区域。保存时仅写回密文。切换笔记、关闭或闲置 5 分钟会丢弃未保存的编辑。',
+        ],
+        [
+          '批量处理',
+          '批量加密会把局部密文转成整篇密文。批量解密会写回明文。请先备份并暂停同步，混合密码请分组处理。',
+        ],
+        [
+          '修改主密码',
+          '扫描全库并确认后，只替换匹配的密钥包装。旧提交仍能用旧密码解密。丢失密码无法找回。',
+        ],
+        [
+          '离线恢复',
+          '从私有或公开版本包打开 MyCrypt-Offline.html，选择文件或目录并输入密码。明文副本请放在同步目录外。',
+        ],
+      ]) {
+        const d = c.createEl('details', { cls: 'mc-help' })
+        d.createEl('summary', { text: t(topic) })
+        d.createEl('p', { text: t(body) })
+      }
+    })
+    return rows
   }
   hide() {
     if (this.owner.tab === this) this.owner.tab = null

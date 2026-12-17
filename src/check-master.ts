@@ -52,7 +52,7 @@ export async function checkMaster() {
   await assert.rejects(third.enter(p, false, ok))
   await third.enter(q, false, ok)
   assert.equal(third.password, q)
-  console.log(
+  console.info(
     'PASS: setup, lock, restart, wrong password, stale sessions, storage failure and rotation',
   )
 }

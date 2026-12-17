@@ -41,6 +41,7 @@ bundle('mycrypt-plugin-' + version + '.zip', [...plugin, 'LICENSE', 'LICENSES.tx
 const hashes = []
 for (const [name, data] of Object.entries(files)) {
   fs.writeFileSync(dest + name, data)
-  hashes.push(createHash('sha256').update(data).digest('hex') + '  ' + name)
+  if (plugin.includes(name) || name.endsWith('.zip'))
+    hashes.push(createHash('sha256').update(data).digest('hex') + '  ' + name)
 }
 fs.writeFileSync(dest + 'SHA256SUMS', hashes.join('\n') + '\n')

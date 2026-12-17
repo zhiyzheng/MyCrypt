@@ -4,6 +4,13 @@
 
 [User guide](README.md) · [Release guide](PUBLISHING.md)
 
+## 1.5.2
+
+- Use native settings headings and searchable settings on Obsidian 1.13+, with a fallback for older versions.
+- Remove macOS shell polling. When Electron lock events are unavailable, use manual or idle locking as indicated by the warning.
+- Confirm plaintext actions in an Obsidian dialog, improve types and styles, and update the offline ZIP dependency fflate to 0.8.3.
+- Existing ciphertext, password verification and license terms are unchanged. Download the full ZIP for offline tools and documentation.
+
 ## 1.5.1
 
 - Added English and Simplified Chinese editions of the user guide, changelog and release guide. Both editions ship in the full download.

@@ -1,15 +1,17 @@
-import { Modal, Notice } from 'obsidian'
+import type Main from './plugin'
+import { Modal, Notice, MarkdownView, type TAbstractFile, type TFile } from 'obsidian'
 import { filesFor } from './scope'
 import { globalCheck, transform } from './batch'
 import { rotate } from './rotate'
 import { t, errorText } from './i18n'
 import { field, button, option, credentials } from './settings'
 import { check } from './core'
+type Change = { f: TFile; path: string; before: string; after: string }
 export class Group extends Modal {
   closed = false
   constructor(
-    public owner: any,
-    public chosen: any[],
+    public owner: Main,
+    public chosen: TAbstractFile[],
     public op: string,
   ) {
     super(owner.app)
@@ -58,7 +60,7 @@ export class Group extends Modal {
     const agree = option(c, '确认原地写入')
     agree.parentElement.hidden = key
     let commitChange: (() => void) | undefined
-    let plan: any[] = [],
+    let plan: Change[] = [],
       ready = false,
       newPass = ''
     const run = button(
@@ -72,12 +74,13 @@ export class Group extends Modal {
         }
         run.disabled = true
         o.busy = true
-        const done: any[] = []
+        const done: Change[] = []
         const leaves = () =>
           this.app.workspace
             .getLeavesOfType('markdown')
-            .filter((l: any) => targets.has(l.view.file))
-        const pathOk = (x: any) =>
+            .map((l) => l.view)
+            .filter((v): v is MarkdownView => v instanceof MarkdownView && targets.has(v.file))
+        const pathOk = (x: Pick<Change, 'f' | 'path'>) =>
           x.f.path === x.path && vault.getAbstractFileByPath(x.path) === x.f
         let current = ''
         try {
@@ -97,7 +100,7 @@ export class Group extends Modal {
             }
             for (const leaf of leaves()) {
               guard()
-              await (leaf.view as any).save()
+              await leaf.save()
             }
             let plain = 0,
               matched = 0,
@@ -108,7 +111,7 @@ export class Group extends Modal {
               msg.textContent = t('预检') + ' ' + (i + 1) + ' / ' + files.length
               if (!pathOk({ f, path: current })) throw Error('笔记已变化，请重新打开')
               const before = await vault.read(f)
-              let after
+              let after: string
               if (key) {
                 const result = await rotate(before, p, newPass, active)
                 after = result.after
@@ -165,7 +168,7 @@ export class Group extends Modal {
               guard()
               if (!pathOk(x) || s !== x.before) throw Error('笔记已变化，请重新打开')
               for (const l of leaves()) {
-                const v: any = l.view
+                const v = l
                 if (v.file === x.f && v.editor.getValue() !== s.replace(/\r\n/g, '\n'))
                   throw Error('请先保存或关闭选中的笔记')
               }

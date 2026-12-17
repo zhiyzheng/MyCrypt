@@ -1,4 +1,5 @@
-import { Menu, Modal, Notice } from 'obsidian'
+import type Main from './plugin'
+import { type TFile, type MarkdownView, Menu, Modal, Notice } from 'obsidian'
 import { blocks, seal, unlock } from './core'
 import { t, errorText } from './i18n'
 import { credentials, field, button } from './settings'
@@ -11,11 +12,11 @@ export const labels = {
 export class Panel extends Modal {
   closed = false
   op: string
-  file: any
+  file: TFile | null
   constructor(
-    public owner: any,
+    public owner: Main,
     op: string,
-    public view: any,
+    public view: MarkdownView,
     public s: string,
     public a: number,
     public b: number,
@@ -84,14 +85,20 @@ export class Panel extends Modal {
   }
 }
 export class Cover {
-  file: any
-  root: any
-  timer: any
-  parts: any[] = []
+  file: TFile | null
+  root: HTMLElement
+  timer: number
+  parts: (ReturnType<typeof blocks>[number] & {
+    el: HTMLElement
+    key?: string
+    text?: string
+    mode?: string
+    area?: HTMLTextAreaElement
+  })[] = []
   closed = false
   constructor(
-    public owner: any,
-    public view: any,
+    public owner: Main,
+    public view: MarkdownView,
     public source: string,
   ) {
     this.file = view.file
@@ -107,7 +114,7 @@ export class Cover {
   }
   close() {
     this.closed = true
-    clearTimeout(this.timer)
+    window.clearTimeout(this.timer)
     this.root?.empty()
     this.root?.remove()
     this.parts = []
@@ -117,8 +124,8 @@ export class Cover {
   async open(p: string) {
     const r = (this.root = this.view.contentEl.createDiv({ cls: 'mc-cover' }))
     const reset = () => {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(() => this.close(), 300000)
+      window.clearTimeout(this.timer)
+      this.timer = window.setTimeout(() => this.close(), 300000)
     }
     reset()
     r.oninput = r.onpointerdown = r.onkeydown = reset
@@ -158,25 +165,25 @@ export class Cover {
       },
       'mod-cta',
     )
-    const more = button(bar, '更多操作', (event: any) => {
+    const more = button(bar, '更多操作', (event: MouseEvent) => {
       const m = new Menu()
       for (const name of ['复制全文', '导出解密副本', '永久解密全文'])
         m.addItem((i) =>
           i.setTitle(t(name)).onClick(async () => {
             try {
               if (!this.valid() || !this.parts.every((b) => b.key)) throw Error('先解锁全部区域')
-              if (!window.confirm(t('明文可能被同步或备份。确认继续？'))) return
+              if (!(await this.confirmExport(name)) || !this.valid()) return
               const out = await this.compose(false)
               if (!this.valid()) return
               if (name === '复制全文') {
                 await navigator.clipboard.writeText(out)
                 new Notice(t('已复制'))
               } else if (name === '导出解密副本') {
-                const a = r.ownerDocument.createElement('a')
+                const a = createEl('a')
                 a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain' }))
-                a.download = this.file.basename + '.decrypted.md'
+                a.download = (this.file?.basename ?? 'MyCrypt') + '.decrypted.md'
                 a.click()
-                setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+                window.setTimeout(() => URL.revokeObjectURL(a.href), 3000)
               } else {
                 this.view.editor.setValue(out)
                 this.close()
@@ -241,6 +248,25 @@ export class Cover {
       }
     }
     if (!this.closed) refresh()
+  }
+  private confirmExport(name: string) {
+    return new Promise<boolean>((resolve) => {
+      const modal = new Modal(this.owner.app)
+      modal.setTitle(t(name))
+      modal.contentEl.createEl('p', { text: t('明文可能被同步或备份。确认继续？') })
+      button(modal.contentEl, '关闭', () => modal.close())
+      button(
+        modal.contentEl,
+        '确认',
+        () => {
+          resolve(true)
+          modal.close()
+        },
+        'mod-warning',
+      )
+      modal.onClose = () => resolve(false)
+      modal.open()
+    })
   }
   async compose(encrypt: boolean) {
     let out = '',

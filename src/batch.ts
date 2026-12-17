@@ -21,17 +21,21 @@ export async function transform(before: string, p: string, decrypt: boolean, nex
     return before
   return seal(text, p, 'D')
 }
-export async function batch(
-  vault: any,
-  files: any[],
+export async function batch<F extends { path: string }>(
+  vault: {
+    read(f: F): string | Promise<string>
+    process(f: F, fn: (s: string) => string): void | Promise<unknown>
+  },
+  files: F[],
   p: string,
   decrypt: boolean,
   active: () => boolean,
   progress: (s: string) => void,
   next?: string,
 ) {
-  const plan: any[] = [],
-    done: any[] = []
+  type Change = { f: F; path: string; before: string; after: string }
+  const plan: Change[] = [],
+    done: Change[] = []
   function guard() {
     if (!active()) throw Error('操作已取消或范围已变化')
   }
@@ -75,7 +79,7 @@ export async function batch(
     throw Error(
       path +
         ' · ' +
-        e.message +
+        (e instanceof Error ? e.message : '操作失败') +
         '。' +
         (failed.length
           ? '请检查未能回滚的文件 ' + failed.join('、')

@@ -22,11 +22,11 @@ git status --short
 git push origin main
 git tag -a "$V" -m "MyCrypt $V"
 git push origin "refs/tags/$V"
-gh release create "$V" --verify-tag --title "MyCrypt $V" --notes-file CHANGELOG.md dist/"$V"/*
+gh release create "$V" --verify-tag --title "MyCrypt $V" --notes-file CHANGELOG.md dist/"$V"/{main.js,manifest.json,styles.css,*.zip,SHA256SUMS}
 gh release view "$V" --json url,tagName,assets
 ```
 
-5. Confirm the tag matches the manifest exactly, without a leading v. Upload main.js, manifest.json and styles.css individually along with both ZIPs, the HTML tool, CLI, guides, licenses and checksums. Download the release assets into an empty directory and run `shasum -a 256 -c SHA256SUMS` there. Publish corrections as new versions.
+5. Confirm the tag matches the manifest exactly, without a leading v. Upload main.js, manifest.json and styles.css individually along with both ZIPs and SHA256SUMS. The full ZIP contains the HTML tool, CLI, guides and licenses. Download the release assets into an empty directory and run `shasum -a 256 -c SHA256SUMS` there. Publish corrections as new versions.
 
 ## First submission to the community directory
 

@@ -1,10 +1,18 @@
 import { seal, restore, blocks } from './core'
-const $ = (id: string): any => document.getElementById(id)
+function $(id: 'source' | 'out'): HTMLTextAreaElement
+function $(id: 'pass' | 'again' | 'file' | 'folder'): HTMLInputElement
+function $(id: 'lang'): HTMLSelectElement
+function $(id: string): HTMLElement
+function $(id: string) {
+  const el = document.getElementById(id)
+  if (!el) throw Error('Missing element ' + id)
+  return el
+}
 let exact: string | null = null,
   result = '',
   filename = '',
   generation = 0,
-  timer: any
+  timer: number
 const source = $('source')
 function clearOutput() {
   generation++
@@ -22,8 +30,8 @@ function wipe() {
   $('name').textContent = t('Markdown 原文或密文')
 }
 function reset() {
-  clearTimeout(timer)
-  timer = setTimeout(wipe, 300000)
+  window.clearTimeout(timer)
+  timer = window.setTimeout(wipe, 300000)
 }
 for (const event of ['input', 'pointerdown', 'keydown']) document.addEventListener(event, reset)
 window.onpagehide = wipe
@@ -101,7 +109,7 @@ $('download').onclick = () => {
   a.href = URL.createObjectURL(new Blob([result], { type: 'text/plain' }))
   a.download = filename
   a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
 
 import { zipSync } from 'fflate'
@@ -117,7 +125,7 @@ function resetFolder() {
   $('single').hidden = false
 }
 $('folder').onchange = () => {
-  const items = Array.from($('folder').files as FileList)
+  const items = Array.from($('folder').files)
   wipe()
   folder = items.filter(
     (f) =>
@@ -181,7 +189,7 @@ $('zip').onclick = () => {
   a.href = URL.createObjectURL(new Blob([new Uint8Array(archive)], { type: 'application/zip' }))
   a.download = filename
   a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
 
 import { t, language, errorText } from './i18n'
@@ -196,7 +204,7 @@ function change() {
   language(selected)
   document.documentElement.lang = selected
   document.title = 'MyCrypt · ' + t('离线恢复')
-  for (const [node, key] of texts) node!.textContent = t(key!)
+  for (const [node, key] of texts) if (node && key) node.textContent = t(key)
   for (const [el, key] of placeholders) el.placeholder = t(key)
   if (!folder.length && !exact) $('name').textContent = t('Markdown 原文或密文')
   if (archive) $('zip').textContent = t('下载') + ' ' + filename

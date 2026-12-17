@@ -17,8 +17,8 @@ export const mark = '🔒⟦MyCrypt:'
 export function blocks(s: string) {
   const list = Array.from(s.matchAll(/🔒⟦MyCrypt:[^⟦⟧\s]+⟧/gu), (m) => ({
     raw: m[0],
-    start: m.index!,
-    end: m.index! + m[0].length,
+    start: m.index,
+    end: m.index + m[0].length,
   }))
   if (s.split('⟦MyCrypt:').length - 1 !== list.length) throw Error('发现损坏的标记，请检查原文件')
   return list

@@ -7,7 +7,7 @@ import fs from 'node:fs'
 async function test() {
   checkSelection()
   const p = 'Lab-only-2026!',
-    s = '\uFEFF# 笔记🍀\r\n\r\n\u0060\u0060\u0060js\nconsole.log(1)\n\u0060\u0060\u0060\n'
+    s = '\uFEFF# 笔记🍀\r\n\r\n\u0060\u0060\u0060js\nconsole.info(1)\n\u0060\u0060\u0060\n'
   const a = await seal(s, p),
     b = await seal(s, p)
   assert.notEqual(a, b)
@@ -18,8 +18,8 @@ async function test() {
   await assert.rejects(seal(a, p))
   assert.throws(() => blocks(a.slice(0, -1)))
   assert.equal(await restore(fs.readFileSync('vector.md', 'utf8'), p), '公开 TEST私密🍀')
-  console.log(
+  console.info(
     'PASS: randomized, unicode, CRLF, multiple blocks, wrong password, mode and payload tampering, nesting, truncation, Obsidian vector',
   )
 }
-test().then(testBatch).then(testRotation).then(checkMaster)
+void test().then(testBatch).then(testRotation).then(checkMaster)

@@ -1,6 +1,9 @@
 import { Master } from './master'
 import {
   Plugin,
+  type Command,
+  type TAbstractFile,
+  type MenuItem,
   Modal,
   Notice,
   MarkdownView,
@@ -19,7 +22,7 @@ import { folding } from './fold'
 import { t, language, errorText } from './i18n'
 
 export default class Main extends Plugin {
-  panel: any
+  panel: Modal | null = null
   cover: Cover | null = null
   master: Master
   get secret() {
@@ -27,12 +30,13 @@ export default class Main extends Plugin {
   }
   busy = false
   opts = { lang: 'auto', single: true, startup: false, screen: true, idle: 15 }
-  prompt: any
-  tab: any
+  prompt: Preferences | null = null
+  tab: Tab | null = null
+  screenAvailable = false
   last = Date.now()
-  ribbon: any
+  ribbon: HTMLElement
   failed = false
-  commands: any[] = []
+  commands: { key: string; command: Command }[] = []
   paint() {
     if (!this.ribbon) return
     setIcon(this.ribbon, this.failed ? 'shield-alert' : this.secret ? 'unlock' : 'lock-keyhole')
@@ -45,7 +49,7 @@ export default class Main extends Plugin {
   }
   refresh() {
     this.paint()
-    if (this.tab?.containerEl.isConnected) this.tab.display()
+    if (this.tab?.containerEl.isConnected) this.tab.redraw()
   }
   lock() {
     this.master.lock()
@@ -66,14 +70,14 @@ export default class Main extends Plugin {
       this.prompt.open()
     }
   }
-  show(m: any) {
+  show(m: Modal) {
     if (this.busy) return new Notice(t('处理中…'))
     this.panel?.close()
     this.cover?.close()
     this.panel = m
     m.open()
   }
-  group = (selection: any[], op: string) => {
+  group = (selection: TAbstractFile[], op: string) => {
     if (op === 'global' && !this.secret) {
       this.ask()
       return
@@ -84,7 +88,7 @@ export default class Main extends Plugin {
   pick = () => new Picker(this, this.group).open()
   prefs = () => {
     const m = new Modal(this.app),
-      tab = new Tab(this)
+      tab = new Tab(this, true)
     m.onOpen = () => {
       m.contentEl.appendChild(tab.containerEl)
       tab.containerEl.show()
@@ -98,7 +102,7 @@ export default class Main extends Plugin {
     for (const { command, key } of this.commands) command.name = t(key)
     this.paint()
   }
-  run(op: string, v: any) {
+  run(op: string, v: unknown) {
     try {
       if (!(v instanceof MarkdownView)) throw Error('请先切换到编辑模式')
       const e = v.editor,
@@ -132,26 +136,34 @@ export default class Main extends Plugin {
   }
   async onload() {
     this.master = new Master(this.app)
-    const data = await this.loadData()
-    for (const key of Object.keys(this.opts))
-      if (typeof data?.[key] === typeof this.opts[key]) this.opts[key] = data[key]
+    const data: unknown = await this.loadData()
+    if (data && typeof data === 'object') {
+      const saved = data as Record<string, unknown>
+      for (const key of ['single', 'startup', 'screen'] as const)
+        if (typeof saved[key] === 'boolean') this.opts[key] = saved[key]
+      if (typeof saved.lang === 'string') this.opts.lang = saved.lang
+      if (typeof saved.idle === 'number' && [1, 5, 15, 30, 60].includes(saved.idle))
+        this.opts.idle = saved.idle
+    }
     this.translate()
     this.addSettingTab(new Tab(this))
     this.registerEditorExtension(folding((info) => this.run('all', info)))
-    const add = (m: any, key: string, icon: string, fn: any) =>
+    const add = (m: Menu, key: string, icon: string, fn: () => void) =>
       m.addItem((i) => i.setTitle(t(key)).setIcon(icon).onClick(fn))
-    const sub = (m: any, fn: any) =>
+    const sub = (m: Menu, fn: (menu: Menu) => void) =>
       m.addItem((i) => {
         i.setTitle('MyCrypt').setIcon('lock')
-        if (typeof i.setSubmenu === 'function') fn(i.setSubmenu())
+        const item = i as MenuItem & { setSubmenu?: () => Menu }
+        if (item.setSubmenu) fn(item.setSubmenu())
         else
           i.onClick((e) => {
             const n = new Menu()
             fn(n)
-            n.showAtMouseEvent(e)
+            if ('clientX' in e) n.showAtMouseEvent(e)
+            else n.showAtPosition({ x: 0, y: 0 })
           })
       })
-    const items = (menu: any, v: any, context = false) => {
+    const items = (menu: Menu, v: unknown, context = false) => {
       if (!(v instanceof MarkdownView)) return
       const e = v.editor,
         s = e.getValue(),
@@ -186,7 +198,7 @@ export default class Main extends Plugin {
       menu.showAtMouseEvent(event)
     })
     this.paint()
-    const register = (id, key, callback) =>
+    const register = (id: string, key: string, callback: () => void) =>
       this.commands.push({ key, command: this.addCommand({ id, name: t(key), callback }) })
     for (const [id, key] of Object.entries(labels))
       register(id, key, () => this.run(id, this.app.workspace.getActiveViewOfType(MarkdownView)))
@@ -233,7 +245,7 @@ export default class Main extends Plugin {
         if (v instanceof MarkdownView) sub(menu, (m) => items(m, v, true))
       }),
     )
-    const groupMenu = (menu: any, selection: any[]) =>
+    const groupMenu = (menu: Menu, selection: TAbstractFile[]) =>
       sub(menu, (m) => {
         add(m, '批量加密', 'lock', () => this.group(selection, 'enc'))
         add(m, '批量解密', 'unlock', () => this.group(selection, 'dec'))
@@ -247,7 +259,7 @@ export default class Main extends Plugin {
         }
         if (f instanceof TFile && f.extension === 'md')
           sub(menu, (m) => {
-            for (const id of ['doc', 'all'])
+            for (const id of ['doc', 'all'] as const)
               add(m, labels[id], id === 'doc' ? 'lock' : 'unlock', async () => {
                 const leaf = this.app.workspace.getLeaf()
                 await leaf.openFile(f, { state: { mode: 'source' } })
@@ -289,35 +301,27 @@ export default class Main extends Plugin {
       if (this.opts.screen) this.lock()
     }
     if (process.platform === 'darwin') {
-      let monitor
-      try {
-        monitor = (window as any).require('@electron/remote').powerMonitor
-      } catch {}
-      if (monitor?.on) {
-        for (const event of ['lock-screen', 'suspend']) {
-          monitor.on(event, screen)
-          this.register(() => monitor.removeListener(event, screen))
-        }
-      } else {
-        let checking = false
-        this.registerInterval(
-          window.setInterval(() => {
-            if (
-              checking ||
-              !this.opts.screen ||
-              !(this.secret || this.panel || this.prompt || this.cover)
-            )
-              return
-            checking = true
-            ;(window as any)
-              .require('child_process')
-              .execFile('/usr/sbin/ioreg', ['-n', 'Root', '-d1'], { timeout: 2500 }, (err, out) => {
-                checking = false
-                if (err || /CGSSessionScreenIsLocked"\s*=\s*(?:Yes|true|1)/i.test(out)) screen()
-              })
-          }, 3000),
-        )
+      type Monitor = {
+        on(event: string, cb: () => void): void
+        removeListener(event: string, cb: () => void): void
       }
+      try {
+        const remote = (
+          window as Window & { require?: (name: string) => { powerMonitor?: Monitor } }
+        ).require?.('@electron/remote')
+        const monitor = remote?.powerMonitor
+        if (monitor?.on && monitor.removeListener) {
+          for (const event of ['lock-screen', 'suspend']) {
+            monitor.on(event, screen)
+            this.register(() => monitor.removeListener(event, screen))
+          }
+          this.screenAvailable = true
+        }
+      } catch {
+        this.screenAvailable = false
+      }
+      if (!this.screenAvailable && this.opts.screen)
+        new Notice(t('无法监听 Mac 锁屏，请手动锁定或使用闲置锁定。'))
     }
     this.app.workspace.onLayoutReady(() => {
       if (this.opts.startup) this.ask()

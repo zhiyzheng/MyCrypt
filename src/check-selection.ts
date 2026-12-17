@@ -36,5 +36,5 @@ export function checkSelection() {
   model.reset()
   assert.equal(model.selected.size, 0)
   assert.equal(files.length, 6)
-  console.log('PASS: recursive, mixed, overlapping and filtered selections, select all and reset')
+  console.info('PASS: recursive, mixed, overlapping and filtered selections, select all and reset')
 }

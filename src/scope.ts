@@ -1,19 +1,20 @@
+import type Main from './plugin'
 import { Branch, NoteSelection } from './selection'
 import { t } from './i18n'
-import { Modal, TFolder, TFile, setIcon } from 'obsidian'
-export function filesFor(app: any, selection: any[]) {
-  const files = new Set<any>()
-  function add(f: any) {
+import { type App, type TAbstractFile, Modal, TFolder, TFile, setIcon } from 'obsidian'
+export function filesFor(app: App, selection: TAbstractFile[]) {
+  const files = new Set<TFile>()
+  function add(f: TAbstractFile) {
     if (f instanceof TFolder) f.children.forEach(add)
-    else if (f?.extension?.toLowerCase() === 'md') files.add(f)
+    else if (f instanceof TFile && f.extension?.toLowerCase() === 'md') files.add(f)
   }
   selection.forEach(add)
   return [...files].sort((a, b) => a.path.localeCompare(b.path))
 }
 export class Picker extends Modal {
   constructor(
-    public owner: any,
-    public go: any,
+    public owner: Main,
+    public go: Main['group'],
   ) {
     super(owner.app)
   }

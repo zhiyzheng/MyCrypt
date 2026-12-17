@@ -22,18 +22,18 @@ git status --short
 git push origin main
 git tag -a "$V" -m "MyCrypt $V"
 git push origin "refs/tags/$V"
-gh release create "$V" --verify-tag --title "MyCrypt $V" --notes-file CHANGELOG.md dist/"$V"/*
+gh release create "$V" --verify-tag --title "MyCrypt $V" --notes-file CHANGELOG.md dist/"$V"/{main.js,manifest.json,styles.css,*.zip,SHA256SUMS}
 gh release view "$V" --json url,tagName,assets
 ```
 
-5. 版本标签必须等于 manifest 中的 `x.y.z`，不要加 `v`。上传独立的 `main.js`、`manifest.json`、`styles.css`，同时提供安装 ZIP、完整工具 ZIP、离线网页、命令行和校验文件。下载同一版本所有资产并在其目录运行 `shasum -a 256 -c SHA256SUMS`。修复问题用新版本，避免悄悄替换旧包。不要覆盖已经发布的标签。
+5. 版本标签必须等于 manifest 中的 `x.y.z`，不要加 `v`。上传独立的 `main.js`、`manifest.json`、`styles.css`，同时提供安装 ZIP、完整工具 ZIP 和校验文件。离线网页、命令行及文档随完整包分发。下载同一版本所有资产并在其目录运行 `shasum -a 256 -c SHA256SUMS`。修复问题用新版本，避免悄悄替换旧包。不要覆盖已经发布的标签。
 
 ## 首次申请官方目录
 
 请先阅读 [Obsidian 官方提交指南](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin)、[开发者政策](https://docs.obsidian.md/community-directory/developer-policies) 与 [插件审核要求](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)。以提交当天的官方指引为准。
 
 1. 检查公开仓库的提交历史、资产、许可、作者和插件 ID。请勿提交个人笔记、配置或凭据。确认版本包内同时包含中英文说明。
-2. 确保审查人员能访问公开源码，核实插件 ID 唯一、名称及描述符合政策。特别复核桌面限定、macOS 锁屏的系统调用、剪贴板、批量写入和加密安全说明。先进行独立安全审查与兼容性测试。仓库根目录提供 README、LICENSE、manifest.json，发布相同版本号的 GitHub Release 和独立插件资产。
+2. 确保审查人员能访问公开源码，核实插件 ID 唯一、名称及描述符合政策。特别复核桌面限定、macOS 锁屏事件、剪贴板、批量写入和加密安全说明。先进行独立安全审查与兼容性测试。仓库根目录提供 README、LICENSE、manifest.json，发布相同版本号的 GitHub Release 和独立插件资产。
 3. 登录 [Obsidian Community](https://community.obsidian.md)，在账号资料中关联 GitHub。选择添加插件，按界面提交仓库。系统读取默认分支最新提交的 manifest。处理自动检查和人工反馈，按要求发布修订版本。通过审核并发布后才可在社区插件中搜索安装。
 4. 首次上架后，常规更新保持插件 ID 和仓库稳定，按上面的流程发布新版本。Obsidian 从匹配标签的 GitHub Release 获取插件文件。通常不需要每次重新提交首次上架申请。
 

@@ -880,5 +880,11 @@
     "勾選資料夾會選取所有子資料夾的筆記。篩選時僅影響符合項目。重設選取只取消勾選，不更改檔案。",
     "Folder checkboxes include subfolders. While filtering, they affect matches only. Reset selection unchecks everything without changing files.",
     "フォルダの選択にはサブフォルダも含みます。検索中は一致する項目だけが対象です。選択のリセットはファイルを変更しません。"
+  ],
+  "无法监听 Mac 锁屏，请手动锁定或使用闲置锁定。": [
+    "无法监听 Mac 锁屏，请手动锁定或使用闲置锁定。",
+    "無法監聽 Mac 鎖定螢幕，請手動鎖定或使用閒置鎖定。",
+    "Mac screen lock events unavailable. Lock manually or use the idle timer.",
+    "Mac の画面ロックを検出できません。手動ロックか自動ロックを使用してください。"
   ]
 }

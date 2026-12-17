@@ -76,11 +76,11 @@
   resize: vertical;
   font: inherit;
 }
-.mc-green {
-  color: var(--color-green) !important;
+.workspace-ribbon .mc-green {
+  color: var(--color-green);
 }
-.mc-orange {
-  color: var(--color-orange) !important;
+.workspace-ribbon .mc-orange {
+  color: var(--color-orange);
 }
 
 .mc-choose-tools {
@@ -173,4 +173,13 @@
   font-size: var(--font-ui-smaller);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.setting-item.mc-help-heading {
+  flex-wrap: wrap;
+}
+.mc-help-heading .mc-help-list {
+  flex: 0 0 100%;
+  font-size: var(--font-ui-small);
+  font-weight: normal;
 }

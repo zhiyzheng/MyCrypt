@@ -66,7 +66,7 @@ Open **Batch operations**. Only folders containing Markdown appear. Top-level fo
 
 - Obsidian’s vault-specific local storage holds a random 16-byte salt and an Argon2id verifier (64 MiB, three passes, four lanes). It can be used to test guesses offline. The verifier stays outside plugin configuration and Markdown files. Locking, restarting or disabling the plugin clears the session password. Locking cannot undo an earlier plaintext export or write.
 - Verification data does not sync with notes. A different device, cleared local storage or rotation elsewhere may require local setup or an update. Removing the verifier cannot decrypt notes. Independent passwords apply only to the operation and do not replace the master password. They accept at least six characters and at most 512 UTF-16 units.
-- The default idle timeout is 15 minutes. On macOS, optional screen-lock detection uses Electron events or, if unavailable, checks lock status with the system utility `/usr/sbin/ioreg` during active sessions. Detection may lag. Lock manually before leaving.
+- The default idle timeout is 15 minutes. Optional macOS locking uses Electron screen lock and suspend events only. If unavailable, the plugin displays a warning. Lock manually or use the idle timer.
 - To **change the master password**, unlock, enter the old and new passwords in settings, and scan the vault. Review matching and unmatched blocks and the number of plaintext files. Only matching data keys are rewrapped. Encrypted bodies and section positions stay the same. Malformed notes may be skipped. The local verifier changes after successful writes. If nothing matches, you can explicitly confirm a local-only change.
 - To **change an independent password**, select the relevant notes in Batch operations. Unmatched blocks retain their passwords. Ordinary batch encryption and decryption require a common password. A mismatch stops preflight. Encrypting partially protected notes turns them into whole encrypted notes. Decryption will not recreate the old section boundaries.
 
@@ -119,6 +119,6 @@ The release script runs checks, tests and a build, then creates local packages u
 
 ## Privacy and license
 
-MyCrypt is an independent community plugin. It requires no payment, account or network connection. There are no ads or telemetry. The plugin reads notes in the selected vault and asks before batch writes. Optional macOS lock detection may run the system utility described above. Copy and export actions send plaintext to the clipboard or downloads folder. The offline tools process files and folders you choose, including locations outside the vault.
+MyCrypt is an independent community plugin. It requires no payment, account or network connection. There are no ads or telemetry. The plugin reads notes in the selected vault and asks before batch writes. Batch selection and master password changes list Markdown paths across the vault. Copy and export actions send plaintext to the clipboard or downloads folder. The offline tools process files and folders you choose, including locations outside the vault.
 
 The [limited use and distribution license](LICENSE) permits users to download, install and use unmodified releases and permits Obsidian to distribute them through official channels. Other rights are reserved. See [third-party notices](LICENSES.txt).
