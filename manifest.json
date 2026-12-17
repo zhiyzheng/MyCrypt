@@ -1,0 +1,9 @@
+{
+  "id": "mycrypt",
+  "name": "MyCrypt",
+  "version": "1.3.0",
+  "minAppVersion": "1.11.0",
+  "description": "Encrypt notes or selections, unlock them in place, and rotate passwords across a vault. Includes offline recovery tools.",
+  "author": "zhiyzheng",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; form-action 'none'">
+<title>MyCrypt · 离线笔记</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f1;color:#193931;font:15px/1.65 system-ui;margin:5vh auto;padding:0 5%;max-width:1070px}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font: bold 34px Georgia;margin:0}small{color:#416658;letter-spacing:1px}main{background:white;border:1px solid #d6ded6;border-radius:18px;padding:clamp(14px,3vw,32px);margin:22px 0}select,button,label{display:inline-block;background:#e9efea;color:#174c40;border:0;font:inherit;cursor:pointer;padding:9px 17px;border-radius:8px}button:hover,label:hover{filter:brightness(.94)}button:disabled{opacity:.45}#dec,#download{background:#126452;color:white}textarea,input{font:inherit;color:inherit;padding:12px;border:1px solid #c6d5cc;border-radius:9px;min-width:0}textarea{width:100%;height:26vh;font:15px/1.65 monospace;resize:vertical;margin:16px 0}input{flex:1 1 210px}p{color:#496357}#msg{color:#99401d;min-height:24px}#out{background:#fafbf8}footer{font-size:14px;color:#54685e}
+</style>
+<header><h1>MyCrypt</h1><select id="lang" aria-label="Language"><option value="zh">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option></select></header>
+<main><header><b id="name">Markdown 原文或密文</b><nav><label>选择目录<input type="file" webkitdirectory multiple hidden id="folder"></label><label>打开文件<input type="file" accept=".md,.txt" hidden id="file"></label><button id="wipe">清空</button></nav></header>
+<nav style="margin-top:16px"><input type="password" autocomplete="off" id="pass" placeholder="主密码（至少 6 个字符）"><input type="password" autocomplete="off" id="again" placeholder="加密时再次输入"></nav>
+<div id="single"><textarea id="source" spellcheck="false" placeholder="粘贴内容，或打开本地 Markdown 文件。局部加密时请先选中文字。"></textarea>
+<p>解密默认处理所有同口令的密文。不同口令时，请选中一个完整的 🔒 标记。</p>
+<nav><button id="dec">解密查看</button><button id="doc">整篇加密</button><button id="block">加密选区</button></nav>
+</div>
+<section hidden id="directory"><p>递归读取非隐藏 Markdown，保留目录结构。附件和隐藏项目不导出。源文件保持不变。全部密文需使用同一密码。</p>
+<pre id="paths" style="max-height:25vh;overflow:auto;white-space:pre-wrap"></pre>
+<nav><button id="dirEnc">加密目录</button><button id="dirDec">解密目录</button><button hidden id="zip"></button></nav></section><div id="msg" role="status"></div>
+<section hidden id="result"><header><b id="title"></b><button id="download">另存副本</button></header><textarea id="out" spellcheck="false" readonly></textarea></section></main>
+<footer>所有处理均在本机完成。5 分钟无操作后清空。请将明文副本保存在同步目录之外。忘记密码无法恢复。</footer>
+<script>/*APP*/</script></html>

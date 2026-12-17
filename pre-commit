@@ -1,0 +1,13 @@
+#!/bin/sh
+# Only the staged content under 私密/ is allowed to contain whole-note envelopes.
+exec node <<'JS'
+const git=(...args)=>require('child_process').execFileSync('git',args,{encoding:'utf8',maxBuffer:16777216})
+const files=git('ls-files','--cached','-z','--','私密/').split('\0').filter(Boolean)
+for(const f of files){
+ const raw=git('show',':'+f)
+ if(!f.endsWith('.md')||!/^🔒⟦MyCrypt:1:c9361a23cce51030:D:[A-Za-z0-9+/]{22}==:[A-Za-z0-9+/]{32}:[A-Za-z0-9+/]{64}:[A-Za-z0-9+/]{32}:[A-Za-z0-9+/]{22,}={0,2}⟧(?:\r?\n)?$/u.test(raw)){
+ console.error('MyCrypt 拒绝提交，请检查私密目录中的文件是否整篇加密',f)
+ process.exit(1)
+ }
+}
+JS

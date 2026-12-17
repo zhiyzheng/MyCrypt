@@ -1,0 +1,84 @@
+.mc-field,
+.mc-area {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.mc-area {
+  min-height: 8em;
+  resize: vertical;
+  font: inherit;
+}
+.mc-row,
+.mc-help {
+  display: block;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.mc-help summary {
+  cursor: pointer;
+  color: var(--text-accent);
+}
+.mc-files {
+  max-height: 34vh;
+  overflow: auto;
+  background: var(--background-secondary);
+  margin: 10px 0;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.mc-chip {
+  max-width: 100%;
+  color: var(--text-accent);
+  background: var(--background-secondary);
+  vertical-align: baseline;
+}
+.mc-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: var(--background-primary);
+  overflow: auto;
+  padding: 0 max(22px, calc((100% - 760px) / 2)) 3em;
+  user-select: text;
+}
+.mc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+.mc-cover .mc-bar {
+  position: sticky;
+  top: 0;
+  background: var(--background-primary);
+  z-index: 1;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.mc-bar strong {
+  flex: 1;
+}
+.mc-plain,
+.mc-private {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.mc-private {
+  margin: 10px 0;
+  border-left: 3px solid var(--interactive-accent);
+  padding: 12px;
+  background: var(--background-secondary);
+}
+.mc-cover textarea {
+  width: 100%;
+  min-height: 7em;
+  resize: vertical;
+  font: inherit;
+}
+.mc-green {
+  color: var(--color-green) !important;
+}
+.mc-orange {
+  color: var(--color-orange) !important;
+}
