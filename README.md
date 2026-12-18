@@ -2,9 +2,21 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Encrypt a whole Markdown note or just the passages you want to keep private in Obsidian Desktop. Open encrypted notes in the current tab, or recover them without Obsidian using the standalone HTML page or Node.js CLI. Each encrypted block carries its own recovery parameters. You still need its password.
+MyCrypt lets you encrypt an entire note or just a few passages in Obsidian Desktop. Your notes stay in `.md` files. With the password and the offline tools, you can decrypt them even without Obsidian.
 
-[Download](https://github.com/zhiyzheng/MyCrypt/releases/latest) · [Changelog](CHANGELOG.md) · [Release guide](PUBLISHING.md)
+[View in Obsidian](https://community.obsidian.md/plugins/mycrypt) · [Download](https://github.com/zhiyzheng/MyCrypt/releases/latest) · [Changelog](CHANGELOG.md) · [Release guide](PUBLISHING.md)
+
+## Why I built MyCrypt
+
+**I wanted to choose what leaves my computer in plain text.** I back up notes to GitHub or sync them across devices with Obsidian Sync. I might want to protect an entire journal entry, but in a project note I may only need to hide a budget or a phone number.
+
+**I also wanted to work with AI without sharing every detail.** I use AI to read, organize and draft notes. If I ask it to pull deadlines out of meeting notes, it doesn't need to see the internal budget. I wanted to keep one file without having to redact a new copy every time.
+
+MyCrypt encrypts the passages I select on my device. I can then back up the saved Markdown file or give it to an AI tool. The dates remain readable and the budget appears as ciphertext.
+
+![A meeting note before and after encryption. The budget becomes ciphertext while the dates remain readable. Viewing the budget locally leaves it encrypted on disk.](https://raw.githubusercontent.com/zhiyzheng/MyCrypt/main/docs/flow-en.png)
+
+**Encrypt before syncing or sharing.** MyCrypt doesn't intercept automatic sync or restrict other tools. An AI tool that reads only the saved encrypted file sees ciphertext in protected passages. A tool with access to your screen, clipboard, decrypted copies or earlier versions may still see the original text. Keep your password private.
 
 **Try a disposable note first.** Lost passwords cannot be recovered. Keep a trusted copy of the recovery tools separate from your passwords. MyCrypt has not undergone an independent security audit.
 
